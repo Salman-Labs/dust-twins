@@ -20,10 +20,14 @@ Dust on its solar panels ended NASA's InSight lander in 2022, and a planet-wide 
 
 *These are **atmospheric dust-behaviour analogues** and **candidate test windows**: hypotheses to check on site, not predictions of dust settling or of solar power loss.*
 
-## What is new in this version
+## What we built
 
-| Addition | What it does | Where |
+Dust Twins is our entry for the BuilderSpace Challenge 2026. These are its parts.
+
+| Part | What it does | Where |
 | --- | --- | --- |
+| **Twin finder** | Compares 13 Mars years of dust records with 24 years of NASA's Earth dust record, and ranks the ten closest Earth twins of each of five Mars landing sites | [`pipeline/`](pipeline/) |
+| **Two-globe app** | Shows each Mars site and its Earth twins on two globes, with a month-by-month test calendar and the checks behind every match | [`web/`](web/) |
 | **Campaign agent** | Turns a team's goal, written in plain English, into a field-test plan. It plans its own steps, looks things up with tools, argues against its own pick and checks every number | [`web/app/api/agent/`](web/app/api/agent/) |
 | **Live data** | The agent reads a 7-day dust, wind and rain forecast for the place it is considering | `campaign.ts` |
 | **Google Cloud** | The app runs as a container on Cloud Run and calls Gemini on Vertex AI through a service account, with no API key stored | [`web/Dockerfile`](web/Dockerfile), [`cloudbuild.yaml`](cloudbuild.yaml) |
@@ -89,58 +93,9 @@ flowchart LR
 
 The live forecast comes from [Open-Meteo](https://open-meteo.com) (weather forecast, and dust and aerosol optical depth from the CAMS global forecast). Only the twin's coordinates are sent.
 
-## What we found
-
-<p align="center"><img src="docs/readme/found.png" alt="Left: the app's list of InSight's Earth twins (Bechar, Algeria 0.89, May to Aug; Yendi, Ghana 0.89; Dakhla, Western Sahara 0.88; Khairpur, Pakistan 0.88; Ghat, Libya 0.87). Right: the closest Earth twin for each landing site: InSight to Bechar 0.89, Opportunity to Vihari 0.88, Spirit to Diplo 0.88, Perseverance to Ndele 0.91, Curiosity to Jambusar 0.89." width="100%"></p>
-
-All ten top twins beat the shuffled-seasons baseline at every site. Perseverance and Curiosity are nuclear powered and are included for comparison.
-
-**InSight in detail.** Its top twins are Bechar (Algeria), Yendi (Ghana), Dakhla (Western Sahara), Khairpur (Sindh, Pakistan) and Ghat (Libya). Best score 0.89; the best 1% of shuffled-season matches score 0.73.
-
-- None of the ten is one of the famous Mars analog sites (Atacama, Iceland, Hawaii, Antarctica). Those sites do not keep a Mars dust year under this method: Atacama's 3 scored cells fall below the scrambled-seasons line for all five Mars sites, and Iceland, Hawaii and Antarctica have too little dust in the air, or are mostly ocean or ice at this grid size, to be scored at all (`pipeline/famous_check.py`).
-- Southern Pakistan is the top twin for Opportunity (Vihari, Punjab) and Spirit (Diplo, Sindh), with candidate test months around March to July. Neither falls in the same dust regime as its Mars site, so treat them as matches on timing more than on character.
-- Spirit (Gusev crater) and Perseverance (Jezero crater) share 7 of their 10 twins. Their dust years look alike in the orbital record, so at this resolution the method does not tell those two sites apart.
-
-Full numbers for every site are in [`web/public/data/evidence.json`](web/public/data/evidence.json).
-
-## Built on NASA data
-
-<p align="center"><img src="docs/readme/data.png" alt="Built on NASA open data. The app's two globes: InSight's site on Mars joined by a dashed arc to its Earth twin in Algeria. Mars: 13 Mars years of dust maps from NASA orbiters (TES, THEMIS, MCS), 7,200 cells. Earth: 24 years of NASA MERRA-2 dust, 2,230 dusty land cells, plus surface wind and land fraction. Ground truth: InSight r 0.94, Opportunity r 0.79, Spirit r 0.97." width="100%"></p>
-
-| Data | Source | Use |
-| --- | --- | --- |
-| Mars column dust optical depth, Mars Years 24 to 36 | [Montabone et al. dust climatology](http://www-mars.lmd.jussieu.fr/mars/dust_climatology/index.html), LMD (built from NASA TES, THEMIS and MCS). CC BY-SA 3.0 | Mars fingerprints |
-| MERRA-2 dust optical depth ([`M2TMNXAER`](https://disc.gsfc.nasa.gov/datasets/M2TMNXAER_5.12.4/summary), `DUEXTTAU`), 1999 to 2022 | NASA GES DISC | Earth fingerprints |
-| MERRA-2 surface wind speed ([`M2TMNXFLX`](https://disc.gsfc.nasa.gov/datasets/M2TMNXFLX_5.12.4/summary)), land fraction ([`M2C0NXASM`](https://disc.gsfc.nasa.gov/datasets/M2C0NXASM_5.12.4/summary)) | NASA GES DISC | Wind tag, land mask |
-| Rover atmospheric opacity: Opportunity and Spirit Pancam, InSight | [NASA PDS Geosciences Node](https://pds-geosciences.wustl.edu/); Lemmon et al. (Mendeley Data, CC BY 4.0) | Ground truth |
-| Earth imagery; InSight's first and final selfies ([PIA22876](https://photojournal.jpl.nasa.gov/catalog/PIA22876), [PIA25287](https://photojournal.jpl.nasa.gov/catalog/PIA25287)) | [NASA Earth Observatory](https://earthobservatory.nasa.gov/features/BlueMarble); NASA/JPL-Caltech | Globe texture, opening, story |
-| Mars texture | Solar System Scope, CC BY 4.0 | Globe texture |
-
-Cite: Montabone et al. (2015), *Icarus* 251, 65-95; Montabone et al. (2020), *JGR Planets*, doi:10.1029/2019JE006111.
-
-## How it works
-
-<p align="center"><img src="docs/readme/how.png" alt="Three steps in the app's style. 1, fingerprint every place: InSight's dust year drawn as a ring. 2, turn Earth's year to fit: Bechar's ring turned 2 months onto InSight's. 3, read off the test window: the month bar, with May to August lit." width="100%"></p>
-
-Every cell on both planets gets the same four-number fingerprint, on 12 bins per year (Earth calendar months; Mars 30° bins of solar longitude):
-
-1. **Seasonal shape**: the yearly cycle divided by the cell's own average.
-2. **Storminess**: share of months more than 1.5 times their own normal.
-3. **Usual haze**: the cell's rank against the rest of its own planet.
-4. **Year-to-year swing**: how far months stray from their usual level.
-
-All four are ratios or ranks. A constant factor between the two measurements (Mars is infrared absorption, Earth is visible extinction; the usual conversion is ×2.6) cancels out and cannot change a result.
-
-Matching: seasonal similarity is the best circular correlation over all 12 shifts, scaled by how similar the size of the cycle is; the winning shift builds the calendar. The score is a weighted mean (season 0.4, the other three 0.2 each). Earth cells must be land, ice-free and carry a measurable dust signal (2,230 cells).
-
-Two further analyses run on the same data:
-
-- **Dust regimes (unsupervised).** k-means on a shift-invariant description of each cell's dust year (the size of its first five seasonal harmonics, plus storminess and swing), with Mars and Earth cells in one space. The number of regimes is the fewest whose silhouette is within 0.03 of the best (5; silhouette 0.31, so the regimes shade into each other).
-- **Storm-year detector.** For each year, the largest share of the planet sitting above twice its own median for that time of year. Years are flagged when they sit above the widest gap in those shares and that gap is wider than the spread of the years below it.
-
 ## The app
 
-<p align="center"><img src="docs/readme/app.png" alt="The Dust Twins app in a browser: landing sites on the left, the Mars and Earth globes joined by a dashed arc in the middle, a month bar below, and on the right the story button, a planning question box and InSight's ranked Earth twins." width="100%"></p>
+<p align="center"><img src="docs/readme/app.png" alt="The Dust Twins app in a browser: landing sites on the left, the Mars and Earth globes joined by a dashed arc in the middle, a month bar below, and on the right the story button, the campaign planner (an AI agent on Gemini) with three example goals, and a planning question box." width="100%"></p>
 
 - **Pick a Mars site** (InSight, Opportunity, Spirit, Perseverance, Curiosity). Earth lights up with its twin map and ten best regions.
 - **Dust Ring.** One year of dust drawn as a ring. Two rings overlaid show a match; turning the Earth ring shows the season shift.
@@ -151,7 +106,6 @@ Two further analyses run on the same data:
 - **Argue against this twin.** An AI model reads one twin's figures and gives the strongest reasons the match could fail.
 - **Ask a planning question.** An AI model looks the answer up in the app's data, points the globes at it and states a caveat.
 - **Story mode.** The InSight story in five beats, two of them hands-on. Add `?story=1` to the URL.
-
 
 ## Architecture and technology
 
@@ -233,6 +187,55 @@ flowchart TB
 | Data pipeline | Python: xarray, NumPy, SciPy, over NASA MERRA-2 and the Mars dust climatology |
 
 How it would grow: Cloud Run adds instances on demand and the app holds no session state, so the instance limit is one Terraform value. Two things are sized for a demo and would change first: the rate limit is counted in memory per instance (3 agent runs and 8 other AI requests per visitor every 5 minutes), and the forecast cache is per instance. Both would move to a shared store.
+
+## How it works
+
+<p align="center"><img src="docs/readme/how.png" alt="Three steps in the app's style. 1, fingerprint every place: InSight's dust year drawn as a ring. 2, turn Earth's year to fit: Bechar's ring turned 2 months onto InSight's. 3, read off the test window: the month bar, with May to August lit." width="100%"></p>
+
+Every cell on both planets gets the same four-number fingerprint, on 12 bins per year (Earth calendar months; Mars 30° bins of solar longitude):
+
+1. **Seasonal shape**: the yearly cycle divided by the cell's own average.
+2. **Storminess**: share of months more than 1.5 times their own normal.
+3. **Usual haze**: the cell's rank against the rest of its own planet.
+4. **Year-to-year swing**: how far months stray from their usual level.
+
+All four are ratios or ranks. A constant factor between the two measurements (Mars is infrared absorption, Earth is visible extinction; the usual conversion is ×2.6) cancels out and cannot change a result.
+
+Matching: seasonal similarity is the best circular correlation over all 12 shifts, scaled by how similar the size of the cycle is; the winning shift builds the calendar. The score is a weighted mean (season 0.4, the other three 0.2 each). Earth cells must be land, ice-free and carry a measurable dust signal (2,230 cells).
+
+Two further analyses run on the same data:
+
+- **Dust regimes (unsupervised).** k-means on a shift-invariant description of each cell's dust year (the size of its first five seasonal harmonics, plus storminess and swing), with Mars and Earth cells in one space. The number of regimes is the fewest whose silhouette is within 0.03 of the best (5; silhouette 0.31, so the regimes shade into each other).
+- **Storm-year detector.** For each year, the largest share of the planet sitting above twice its own median for that time of year. Years are flagged when they sit above the widest gap in those shares and that gap is wider than the spread of the years below it.
+
+## Built on NASA data
+
+<p align="center"><img src="docs/readme/data.png" alt="Built on NASA open data. The app's two globes: InSight's site on Mars joined by a dashed arc to its Earth twin in Algeria. Mars: 13 Mars years of dust maps from NASA orbiters (TES, THEMIS, MCS), 7,200 cells. Earth: 24 years of NASA MERRA-2 dust, 2,230 dusty land cells, plus surface wind and land fraction. Ground truth: InSight r 0.94, Opportunity r 0.79, Spirit r 0.97." width="100%"></p>
+
+| Data | Source | Use |
+| --- | --- | --- |
+| Mars column dust optical depth, Mars Years 24 to 36 | [Montabone et al. dust climatology](http://www-mars.lmd.jussieu.fr/mars/dust_climatology/index.html), LMD (built from NASA TES, THEMIS and MCS). CC BY-SA 3.0 | Mars fingerprints |
+| MERRA-2 dust optical depth ([`M2TMNXAER`](https://disc.gsfc.nasa.gov/datasets/M2TMNXAER_5.12.4/summary), `DUEXTTAU`), 1999 to 2022 | NASA GES DISC | Earth fingerprints |
+| MERRA-2 surface wind speed ([`M2TMNXFLX`](https://disc.gsfc.nasa.gov/datasets/M2TMNXFLX_5.12.4/summary)), land fraction ([`M2C0NXASM`](https://disc.gsfc.nasa.gov/datasets/M2C0NXASM_5.12.4/summary)) | NASA GES DISC | Wind tag, land mask |
+| Rover atmospheric opacity: Opportunity and Spirit Pancam, InSight | [NASA PDS Geosciences Node](https://pds-geosciences.wustl.edu/); Lemmon et al. (Mendeley Data, CC BY 4.0) | Ground truth |
+| Earth imagery; InSight's first and final selfies ([PIA22876](https://photojournal.jpl.nasa.gov/catalog/PIA22876), [PIA25287](https://photojournal.jpl.nasa.gov/catalog/PIA25287)) | [NASA Earth Observatory](https://earthobservatory.nasa.gov/features/BlueMarble); NASA/JPL-Caltech | Globe texture, opening, story |
+| Mars texture | Solar System Scope, CC BY 4.0 | Globe texture |
+
+Cite: Montabone et al. (2015), *Icarus* 251, 65-95; Montabone et al. (2020), *JGR Planets*, doi:10.1029/2019JE006111.
+
+## What we found
+
+<p align="center"><img src="docs/readme/found.png" alt="Left: the app's list of InSight's Earth twins (Bechar, Algeria 0.89, May to Aug; Yendi, Ghana 0.89; Dakhla, Western Sahara 0.88; Khairpur, Pakistan 0.88; Ghat, Libya 0.87). Right: the closest Earth twin for each landing site: InSight to Bechar 0.89, Opportunity to Vihari 0.88, Spirit to Diplo 0.88, Perseverance to Ndele 0.91, Curiosity to Jambusar 0.89." width="100%"></p>
+
+All ten top twins beat the shuffled-seasons baseline at every site. Perseverance and Curiosity are nuclear powered and are included for comparison.
+
+**InSight in detail.** Its top twins are Bechar (Algeria), Yendi (Ghana), Dakhla (Western Sahara), Khairpur (Sindh, Pakistan) and Ghat (Libya). Best score 0.89; the best 1% of shuffled-season matches score 0.73.
+
+- None of the ten is one of the famous Mars analog sites (Atacama, Iceland, Hawaii, Antarctica). Those sites do not keep a Mars dust year under this method: Atacama's 3 scored cells fall below the scrambled-seasons line for all five Mars sites, and Iceland, Hawaii and Antarctica have too little dust in the air, or are mostly ocean or ice at this grid size, to be scored at all (`pipeline/famous_check.py`).
+- Southern Pakistan is the top twin for Opportunity (Vihari, Punjab) and Spirit (Diplo, Sindh), with candidate test months around March to July. Neither falls in the same dust regime as its Mars site, so treat them as matches on timing more than on character.
+- Spirit (Gusev crater) and Perseverance (Jezero crater) share 7 of their 10 twins. Their dust years look alike in the orbital record, so at this resolution the method does not tell those two sites apart.
+
+Full numbers for every site are in [`web/public/data/evidence.json`](web/public/data/evidence.json).
 
 ## Evidence, including what is weak
 
