@@ -146,7 +146,7 @@ const appFrame = () => HEAD + `<div style="padding:36px 56px 40px">
   <div style="border-radius:16px;overflow:hidden;border:1px solid rgba(239,233,223,.14);box-shadow:0 30px 80px rgba(0,0,0,.6)">
     <div style="height:38px;background:#171614;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line)">
       <span style="width:11px;height:11px;border-radius:50%;background:#3a3631"></span><span style="width:11px;height:11px;border-radius:50%;background:#3a3631"></span><span style="width:11px;height:11px;border-radius:50%;background:#3a3631"></span>
-      <span class="mono dim" style="margin:0 auto;font-size:13px;background:rgba(255,255,255,.05);padding:4px 14px;border-radius:8px">dust-twins.vercel.app</span></div>
+      <span class="mono dim" style="margin:0 auto;font-size:13px;background:rgba(255,255,255,.05);padding:4px 14px;border-radius:8px">dust-twins-mesh7rpqeq-el.a.run.app</span></div>
     <img src="app-shot.png" style="display:block;width:100%">
   </div></div></body></html>`;
 
