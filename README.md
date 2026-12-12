@@ -229,6 +229,8 @@ The third feature is an agent with its own checks; see [The campaign agent](#the
 
 **Prompt testing.** The campaign agent's plan and research prompts were tested by hand in Google AI Studio, on the same model the app calls. The prompts, screenshots and results are in [`docs/submission/ai-studio/`](docs/submission/ai-studio/).
 
+**Review.** Google Antigravity was used to review the whole project before release: security, infrastructure and code optimisation.
+
 The story-mode narration (`web/public/audio/story-*.mp3`) is AI-generated speech, made with ElevenLabs text-to-speech from a script in `pipeline/narrate.py`. Each file carries that statement in its metadata.
 
 ## Run it
@@ -289,19 +291,16 @@ What the BuilderSpace Challenge 2026 asks for, and where each item is.
 | 1 | Working product, live | [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app) on Google Cloud Run |
 | 2 | Source code | This repository, branch `main` |
 | 3 | Google Stitch design | [`docs/submission/stitch/`](docs/submission/stitch/): the prompt, the generated screen, the exported design, and pictures of the built panel |
-| 4 | Google AI Studio use | [`docs/submission/ai-studio/`](docs/submission/ai-studio/): the prompts tested, six screenshots and the results |
+| 4 | Google AI Studio and Google Antigravity use | [`docs/submission/ai-studio/`](docs/submission/ai-studio/): the prompts tested, six screenshots and the results. Google Antigravity was used to review the project before release; see [Use of AI](#use-of-ai) |
 | 5 | Demo video (2 min 45 s) | [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4) |
 | 6 | Technical documentation | [docs/TECHNICAL.md](docs/TECHNICAL.md): overview, technology stack, architecture, setup. This README covers the same ground in [Architecture and technology](#architecture-and-technology) and [Run it](#run-it) |
-| 7 | Team and contributions | [Team](#team) |
+| 7 | Team | [Team](#team) |
 
 ## Team
 
-Team WYRD. Contributions are taken from the commit history of this repository.
-
-| Member | Contribution |
-|---|---|
-| Munsif Ali Misri | The BuilderSpace version: the campaign planner agent and its checks; the move to Google Cloud (Terraform, Cloud Run, Gemini on Vertex AI); the Google Stitch design and the Google AI Studio prompt tests; the README, event framing and demo video. |
-| Salman ([salmank81099](https://github.com/salmank81099)) | The original app and data: the data pipeline and the web app; dust regimes and the storm-year detector; the *Ask* and *Argue* AI features; story mode and the visual design; the slides and the earlier videos. |
+- Munsif Ali Misri
+- Salman Khan
+- Mansoor Rehman
 
 ## Licence
 
