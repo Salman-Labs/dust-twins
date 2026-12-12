@@ -13,7 +13,8 @@ Everything the BuilderSpace Challenge 2026 checklist asks for, in the checklist'
 | 5 | **Google Stitch artifact** | [docs/submission/stitch/](docs/submission/stitch/): the prompt, the generated screen, the export, and the built panel |
 | 6 | **Google AI Studio and Antigravity proof** | [docs/submission/ai-studio/](docs/submission/ai-studio/): the prompts tested and six screenshots. Antigravity: see [Use of AI](#use-of-ai) |
 | 7 | **Demo video (2 min 45 s)** | [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4) |
-| 8 | **Team** | [Team](#team) |
+| 8 | **LinkedIn product announcement** | [the launch post on LinkedIn](https://lnkd.in/p/gpEyAD88) |
+| 9 | **Team** | [Team](#team) |
 
 **More to look at**
 
