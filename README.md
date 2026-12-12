@@ -5,8 +5,8 @@
 - **Live app (Google Cloud Run):** [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app)
 - **AI agent:** open the live app and find *Plan a field-test campaign* at the top of the right-hand panel. [How it works](#the-campaign-agent)
 - **Story mode (guided 30-second walkthrough):** [open](https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1)
-- **Walkthrough video (52 s):** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-local-60s.mp4)
-- **30-second video:** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-demo-30s.mp4)
+- **Demo video (2 min 45 s):** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4)
+- **Technical documentation:** [docs/TECHNICAL.md](docs/TECHNICAL.md) · [Submission checklist](#submission) · [Team](#team)
 - **Slides (7):** [view in browser](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdust-twins-mesh7rpqeq-el.a.run.app%2Fmedia%2Fdust-twins-deck.pptx) · [download .pptx](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-deck.pptx)
 
 BuilderSpace Challenge 2026 · Google Developer Groups on Campus, Institute of Space Technology (GDGoC IST) with Google Developer Group Islamabad · Islamabad
@@ -278,6 +278,29 @@ python3 -m venv .venv && .venv/bin/pip install earthaccess xarray netCDF4 numpy 
 
 - `pipeline/narrate.py` and `pipeline/narrate_take.py` regenerate the narration with ElevenLabs. They read `ELEVENLABS_API_KEY` from `web/.env.local`.
 - `video/demo.mjs` and `video/demo60.mjs` record the demo videos from a running app with Playwright and ffmpeg. `deck/build.js` builds the slides with pptxgenjs. Each script sets `ROOT` to the author's folder at the top; change it to your clone first.
+
+## Submission
+
+What the BuilderSpace Challenge 2026 asks for, and where each item is.
+
+| # | Item | Where |
+|---|---|---|
+| 1 | Working product, live | [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app) on Google Cloud Run |
+| 2 | Source code | This repository, branch `main` |
+| 3 | Google Stitch design | [`docs/submission/stitch/`](docs/submission/stitch/): the prompt, the generated screen, the exported design, and pictures of the built panel |
+| 4 | Google AI Studio use | [`docs/submission/ai-studio/`](docs/submission/ai-studio/): the prompts tested, six screenshots and the results |
+| 5 | Demo video (2 min 45 s) | [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4) |
+| 6 | Technical documentation | [docs/TECHNICAL.md](docs/TECHNICAL.md): overview, technology stack, architecture, setup. This README covers the same ground in [Architecture and technology](#architecture-and-technology) and [Run it](#run-it) |
+| 7 | Team and contributions | [Team](#team) |
+
+## Team
+
+Team WYRD. Contributions are taken from the commit history of this repository.
+
+| Member | Contribution |
+|---|---|
+| Munsif Ali Misri | The BuilderSpace version: the campaign planner agent and its checks; the move to Google Cloud (Terraform, Cloud Run, Gemini on Vertex AI); the Google Stitch design and the Google AI Studio prompt tests; the README, event framing and demo video. |
+| Salman ([salmank81099](https://github.com/salmank81099)) | The original app and data: the data pipeline and the web app; dust regimes and the storm-year detector; the *Ask* and *Argue* AI features; story mode and the visual design; the slides and the earlier videos. |
 
 ## Licence
 
