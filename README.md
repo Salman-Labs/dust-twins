@@ -3,10 +3,10 @@
 **Project links**
 
 - **Live app (Google Cloud Run):** [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app)
-- **Demo video (2 min 45 s):** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4)
-- **Technical documentation:** [docs/TECHNICAL.md](docs/TECHNICAL.md) · [Submission checklist](#submission) · [Team](#team)
 - **AI agent:** open the live app and find *Plan a field-test campaign* at the top of the right-hand panel. [How it works](#the-campaign-agent)
 - **Story mode (guided 30-second walkthrough):** [open](https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1)
+- **Demo video (2 min 45 s):** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4)
+- **Technical documentation:** [docs/TECHNICAL.md](docs/TECHNICAL.md) · [Submission checklist](#submission) · [Team](#team)
 - **Slides (7):** [view in browser](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdust-twins-mesh7rpqeq-el.a.run.app%2Fmedia%2Fdust-twins-deck.pptx) · [download .pptx](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-deck.pptx)
 
 BuilderSpace Challenge 2026 · Google Developer Groups on Campus, Institute of Space Technology (GDGoC IST) with Google Developer Group Islamabad · Islamabad
