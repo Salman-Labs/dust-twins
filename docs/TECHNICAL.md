@@ -1,0 +1,210 @@
+# Dust Twins: technical documentation
+
+BuilderSpace Challenge 2026 · GDG on Campus, Institute of Space Technology, with GDG Islamabad. Written 12 December 2026 from the code on `main`.
+
+## 1. Overview
+
+Dust Twins answers one question for teams that build Mars hardware: **where on Earth, and in which months,
+does dust in the air behave the way it does at a Mars landing site?**
+
+It compares 24 years of Earth dust data with the dust record at five Mars landing sites, ranks the ten
+closest Earth "twins" of each site, and shows them on two globes. An AI agent then turns a team's goal
+("two weeks, only inside Pakistan, a site like InSight's") into a checked field-test plan.
+
+- **Live app:** https://dust-twins-mesh7rpqeq-el.a.run.app
+- **Source:** https://github.com/Salman-Labs/dust-twins
+- **Demo video (2 min 45 s):** https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4
+- **This version adds:** the campaign agent, the move to Google Cloud, and Terraform.
+
+## 2. Technology stack
+
+| Layer | Technology |
+|---|---|
+| Web app | Next.js 16.4 (App Router, standalone output), React 19.3, TypeScript 5 |
+| 3D globes | three.js with @react-three/fiber and @react-three/drei |
+| Styling and motion | Tailwind CSS 4, Motion |
+| AI model | Gemini (`gemini-3.5-flash-lite`) on Vertex AI, global endpoint |
+| Agent runtime | A route handler in the Next.js server; no agent framework |
+| Live data tool | Open-Meteo forecast and air-quality APIs (CAMS global forecast) |
+| Data pipeline | Python (`pipeline/`); output is static JSON and PNG in `web/public/data/` |
+| Source data | NASA MERRA-2 (Earth dust), Mars dust climatology from orbiter records |
+| Hosting | Google Cloud Run, region `asia-south1` |
+| Build and registry | Cloud Build, Artifact Registry |
+| Infrastructure as code | Terraform (google provider 7.x), state in a Cloud Storage bucket |
+| Package manager | pnpm 10 |
+
+## 3. Architecture
+
+```mermaid
+flowchart LR
+  subgraph Offline
+    N[NASA MERRA-2 and Mars dust records] --> P[Python pipeline]
+    P --> D[Static JSON and images]
+  end
+  subgraph Google Cloud
+    CB[Cloud Build] --> AR[Artifact Registry]
+    AR --> CR[Cloud Run: Next.js server]
+    TF[Terraform] -. creates .-> CR
+    TF -. creates .-> AR
+    CR -- service account token --> VX[Vertex AI: Gemini]
+  end
+  D --> CR
+  U[Browser: globes and agent screen] -- HTTPS --> CR
+  CR -- NDJSON stream --> U
+  CR -- coordinates only --> OM[Open-Meteo forecast]
+```
+
+- **The science runs offline.** The pipeline scores every land cell on Earth against each Mars site and
+  writes small result files. The web app only reads those files, so pages are fast and cheap to serve.
+- **One container.** The Next.js server serves the pages, the data files and the agent endpoint
+  (`POST /api/agent`).
+- **No API key in production.** Cloud Run runs as a dedicated service account that holds one role,
+  `roles/aiplatform.user`. The server asks the metadata server for a short-lived token and calls Vertex AI.
+- **The agent streams its work.** Each step is sent to the browser as one JSON line as it happens.
+
+## 4. The campaign agent
+
+Code: `web/app/api/agent/campaign.ts` (agent), `core.ts` (data facts, tools, number check, model call),
+`route.ts` (endpoint and guards), `web/lib/campaign-types.ts` (the event contract), and
+`web/components/Campaign.tsx` (the screen).
+
+### 4.1 Phases
+
+| # | Phase | What happens | Model calls |
+|---|---|---|---|
+| 1 | Plan | Reads the goal. Decides if it is in scope, which Mars site it points at, the constraints, the allowed countries, and its own list of 4 to 6 steps. | 1 (JSON schema) |
+| 2 | Research | A function-calling loop. The model chooses which tools to call and in what order. | up to 8 |
+| 3 | Draft | Picks a twin, the test months and a backup, with a reason. | 1 (JSON schema) |
+| 4 | Critique | A second role, the sceptic, with its own instructions and a fresh context. It sees the draft and the facts, not the planner's reasoning, and raises up to four objections with a severity. | 1 (JSON schema) |
+| 5 | Revise | The planner reads the surviving objections, may look up other twins and their live forecast, then keeps or changes its pick and says why. | up to 4, then 1 |
+| 6 | Write and verify | Writes the full plan. Code checks it. A failed check goes back to the writer with the exact problems. | 1 to 3 |
+
+A run took 8 to 13 model calls and 13 to 57 seconds in our tests.
+
+### 4.2 Tools
+
+| Tool | Source | Returns |
+|---|---|---|
+| `list_sites` | Pipeline data | The five Mars sites with their dust fingerprint |
+| `get_twins` | Pipeline data | The ten ranked Earth twins of a site, and whether each is inside the allowed countries |
+| `get_twin_detail` | Pipeline data | One twin in full: match by part, month-by-month match, years each month strayed |
+| `get_checks` | Pipeline data | Method checks: shuffled baseline, split years, rover ground truth |
+| `get_live_conditions` | Open-Meteo, live | 7-day wind, gusts and rain; about 5 days of dust near the ground; whether this month is a recommended test month |
+
+### 4.3 Where the agentic behaviour is
+
+| Behaviour | In the code |
+|---|---|
+| Multi-step planning | Phase 1 writes the step list; the later phases are seeded with it. |
+| Tool use | Phases 2 and 5 are real function-calling loops; the model decides what to look up. One tool reads live data from outside the app. |
+| Self-correction | (a) The sceptic attacks the draft. (b) The verifier rejects untraceable numbers, picks that are not real twins, picks outside the allowed countries, and raw field names, and sends the plan back for a rewrite, at most twice. |
+| Autonomous decisions | The agent picks the site when the goal names none, chooses its lookups, and decides in phase 5 whether to change its pick. |
+
+### 4.4 Grounding and guards
+
+- **The model only sees figures from the data and the live forecast.** It is told to copy figures exactly.
+- **Every number is checked in code.** `allowedNumbers` collects every figure the agent saw;
+  `untraceable` lists any number in the output that is not among them. Objections that cite an
+  untraceable figure are dropped and counted. Plan figures that fail are sent back for a rewrite.
+- **Comparisons are made in code, not by the model.** For example which twins are inside the allowed
+  countries, which part of a match is weakest, and whether a day is wet or dry. The lite model gets
+  comparisons wrong, so it is handed the answer as a stated fact.
+- **Nothing is hidden.** If the plan still fails after two rewrites, it is delivered with the failures
+  listed beside it.
+- **Limits.** Goal length 10 to 400 characters; capped loop turns; 45 s per model call; 8 s per forecast
+  call; three campaign runs per five minutes per visitor on the shared path.
+- **Privacy.** Only coordinates of the twin are sent to Open-Meteo. The goal text goes to Vertex AI only.
+- **Honest wording.** The app states that these are dust-behaviour analogues and candidate test windows,
+  not predictions of dust settling or power loss.
+
+### 4.5 Event stream
+
+The endpoint answers with `application/x-ndjson`. Event types, in order of appearance: `phase`, `plan`,
+`step`, `draft`, `critique`, `revision`, `verify`, `final`, plus `refused` and `error`. The exact shapes
+are in `web/lib/campaign-types.ts`, which both the server and the screen import.
+
+## 5. Other AI features
+
+- **Argue against this twin** (`mode: "challenge"`): one JSON-schema call that lists the strongest reasons
+  a twin could fail, with the same number check.
+- **Ask a planning question** (`mode: "ask"`): a function-calling loop over the four data tools that also
+  turns the globes to its answer.
+
+## 6. Google Cloud resources
+
+All created by Terraform in `infra/`, in project `gdp-event-cwgd6l`.
+
+| Resource | Name | Purpose |
+|---|---|---|
+| Cloud Run service | `dust-twins` | The web app and agent. Port 8080, 1 CPU, 1 GiB, 0 to 3 instances, public. |
+| Artifact Registry repository | `dust-twins` | Container images |
+| Service account | `dust-twins-run` | Runtime identity; Vertex AI user only |
+| Service account | `dust-twins-build` | Cloud Build identity; push images, write logs, read build source |
+| Enabled services | run, artifactregistry, cloudbuild, aiplatform, logging | |
+| Cloud Storage bucket | `gdp-event-cwgd6l-tfstate` | Terraform state (versioned, private). Created once by hand. |
+
+## 7. Setup
+
+### Run locally
+
+```bash
+cd web
+pnpm install
+pnpm dev
+```
+
+The globes and data work with no setup. For the AI features, do one of:
+
+- put a Gemini API key in `web/.env.local` as `GOOGLE_GENERATIVE_AI_API_KEY`, or
+- use Vertex AI: set `GOOGLE_CLOUD_PROJECT`, `VERTEX_LOCATION=global`, `VERTEX_MODEL=gemini-3.5-flash-lite`,
+  and `VERTEX_ACCESS_TOKEN` to the output of `gcloud auth print-access-token` (local development only).
+
+### Deploy
+
+```bash
+gcloud auth login
+./scripts/deploy.sh
+```
+
+The script builds the image with Cloud Build, then runs `terraform apply` with the new image tag and
+prints the service URL. First-time setup of the infrastructure is in `infra/README.md`.
+
+### Rebuild the data
+
+See "Rebuild the data from NASA sources" in the main README.
+
+## 8. Scalability and known limits
+
+- **Stateless server.** Any instance can serve any request; Cloud Run scales from 0 to 3 instances and the
+  ceiling is one Terraform value.
+- **Static data.** The heavy computation is done once, offline. Serving it costs almost nothing.
+- **Cost control.** The lite Gemini model, low thinking level, capped turns and a per-visitor limit.
+- **Limit: rate limiter and forecast cache are per instance**, held in memory. A shared store (for example
+  Memorystore) is the next step if traffic grows.
+- **Limit: the agent runs once per request.** It has no memory between runs and does not run on a schedule.
+- **Limit: the forecast covers the coming days only.** The recommended test months come from the 24-year
+  record, and the plan says whether this week is inside them.
+- **Limit: five Mars sites, ten twins each.** A new site means a pipeline run.
+
+## 9. Use of AI tools
+
+| Tool | Used for |
+|---|---|
+| Gemini on Vertex AI | The three AI features inside the app |
+| Google AI Studio | Tested the agent's real prompts in the Playground on `gemini-3.5-flash-lite`, the model the app calls. Three tests: the plan step with its output schema (right site, limits and steps); the research step with the five tool declarations (it called `get_twins`, then asked for the detail of the only twin inside the allowed country, skipping three higher-ranked ones); and an unrelated goal (refused, `in_scope: false`). All passed and no prompt change was needed. Prompts, screenshots and notes: `docs/submission/ai-studio/` |
+| Google Stitch | Designed the "Plan a field-test campaign" panel from a written prompt, then refined it once (a louder "Changed its pick" card; an icon and a text label for each day). The built panel follows the exported design: layout, components, accent and status colours. The design's sample content is not used. Prompt, generated screen, export and pictures of the built panel: `docs/submission/stitch/` |
+| Claude Code | Coding assistance: pipeline, web code, Terraform, the agent |
+
+## 10. Team
+
+Team WYRD. Contributions are taken from the commit history of this repository.
+
+| Member | Contribution |
+|---|---|
+| Munsif Ali Misri | The BuilderSpace version: the campaign planner agent and its checks; the move to Google Cloud (Terraform, Cloud Run, Gemini on Vertex AI); the Google Stitch design and the Google AI Studio prompt tests; the README, event framing and demo video. |
+| Salman (GitHub: salmank81099) | The original app and data: the data pipeline and the web app; dust regimes and the storm-year detector; the *Ask* and *Argue* AI features; story mode and the visual design; the slides and the earlier videos. |
+
+## 11. Data credits
+
+Earth dust: NASA MERRA-2. Mars dust and mission imagery: NASA and partners, as listed in the main README.
+Live forecast: Open-Meteo, with dust and aerosol data from the CAMS global forecast (Copernicus).
