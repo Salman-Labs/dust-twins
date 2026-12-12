@@ -184,9 +184,10 @@ function Trace({ events, busy, replay }: { events: CampaignEvent[]; busy: boolea
 function Plan({ goal, final }: { goal: string; final: Final }) {
   const p = final.plan;
   const [sel, setSel] = useState<number | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"" | "ok" | "fail">("");
   const copy = async () => {
-    try { await navigator.clipboard.writeText(planText(goal, p, final.unverified)); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+    try { await navigator.clipboard.writeText(planText(goal, p, final.unverified)); setCopied("ok"); } catch { setCopied("fail"); }
+    setTimeout(() => setCopied(""), 2000);
   };
   const sd = sel != null ? p.thisWeek?.days[sel] : null;
   const s = final.stats;
@@ -241,7 +242,7 @@ function Plan({ goal, final }: { goal: string; final: Final }) {
       <p className="num mt-4 text-[11px] leading-4 text-mute">
         {s.modelCalls} model calls · {s.toolCalls} lookups · {s.figuresChecked} figures checked · {s.rewrites} rewrite{s.rewrites === 1 ? "" : "s"} · {Math.round(s.seconds)} s · {final.model}
       </p>
-      <button onClick={copy} className="row mt-3 h-9 rounded-lg bg-white/[0.07] px-3.5 text-[13px] font-medium hover:bg-white/[0.12]">{copied ? "Copied" : "Copy plan"}</button>
+      <button onClick={copy} className="row mt-3 h-9 rounded-lg bg-white/[0.07] px-3.5 text-[13px] font-medium hover:bg-white/[0.12]">{copied === "ok" ? "Copied" : copied === "fail" ? "Could not copy" : "Copy plan"}</button>
       <span className="sr-only" aria-live="polite">{copied ? "Plan copied" : ""}</span>
     </section>
   );
@@ -305,7 +306,7 @@ export function Campaign({ onAction }: { onAction: (a: Final["action"]) => void 
           className="block w-full resize-none bg-transparent px-3.5 pt-3 text-[14px] leading-5 outline-none placeholder:text-mute disabled:opacity-60" />
         <div className="flex items-center justify-between gap-3 px-3.5 pb-2.5 pt-1">
           <span className={`text-[11px] ${goal.length > 340 ? "text-warn" : "text-mute"}`}>{goal.length > 340 ? `${400 - goal.length} characters left` : text.length < 10 ? "10 to 400 characters" : ""}</span>
-          <button onClick={run} disabled={!ok || busy} className="row h-9 rounded-lg bg-ink px-3.5 text-[13px] font-medium text-bg hover:bg-white disabled:opacity-40 disabled:hover:bg-ink">{busy ? "Planning…" : "Plan the campaign"}</button>
+          <button onClick={run} disabled={!ok || busy} className="row h-9 rounded-lg bg-ink px-3.5 text-[13px] font-medium text-bg hover:bg-white disabled:opacity-40 disabled:hover:bg-ink">{busy ? (saved ? "Replaying…" : "Planning…") : "Plan the campaign"}</button>
         </div>
       </div>
       <div className="mt-3">
@@ -320,7 +321,8 @@ export function Campaign({ onAction }: { onAction: (a: Final["action"]) => void 
       {(busy || events.length > 0) && (
         <div className="mt-5 border-t border-line pt-4" aria-live="polite">
           <p className="text-[13px] leading-5 text-dim">{ran}</p>
-          {busy && <p className="num mt-1 text-[11px] text-mute">Working for {secs} s. A run usually takes under a minute</p>}
+          {saved ? <p className="mt-1 text-[11px] text-warn">Saved run, replayed. The live agent is not available right now</p>
+            : busy && <p className="num mt-1 text-[11px] text-mute">Working for {secs} s. A run usually takes under a minute</p>}
           <Trace events={events} busy={busy} replay={saved} />
           {refused && <p className="mt-1 text-[13px] leading-5 text-dim">{refused.text}</p>}
         </div>
