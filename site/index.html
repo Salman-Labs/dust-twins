@@ -164,6 +164,14 @@ footer a:hover { color: var(--ink); }
 .dock .btn { width: 100%; justify-content: center; height: 56px; }
 @media (max-width: 760px) { .dock { display: block; } .bar .btn { display: none; } }
 
+/* Team clip: poster first, sound only after a click */
+.clip { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--line2); background: var(--surface); box-shadow: 0 30px 90px -40px rgba(0,0,0,0.9); }
+.clip video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.clip .play { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 14px; padding: 18px; border: 0; cursor: pointer; color: var(--ink); font: inherit; background: linear-gradient(to top, rgba(11,10,9,0.6), rgba(11,10,9,0) 55%); }
+.clip .disc { flex: none; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 1px rgba(239,233,223,0.2), 0 10px 40px -8px rgba(230,192,122,0.6); transition: transform 150ms ease-out; }
+.clip .play:hover .disc { transform: scale(1.06); }
+.clip .len { line-height: 60px; font-family: var(--mono); font-stretch: 87.5%; font-size: 12px; letter-spacing: 0.08em; color: var(--ink); }
+.clip.on .play { display: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 </style>
 </head>
@@ -205,6 +213,26 @@ footer a:hover { color: var(--ink); }
       <div><b>10</b><span>Earth twins for each site</span></div>
       <div><b>13</b><span>Mars years of orbital dust records</span></div>
       <div><b>24</b><span>years of NASA's Earth dust record</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap two">
+    <div class="clip" id="clip">
+      <video id="clip-video" playsinline preload="none" poster="assets/team-intro-poster.jpg" width="1280" height="720" aria-label="Team WYRD introduces Dust Twins in front of the Institute of Space Technology">
+        <source src="assets/team-intro.mp4" type="video/mp4">
+      </video>
+      <button class="play" id="clip-play" type="button" aria-label="Play the 22-second team introduction, with sound">
+        <span class="disc" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        <span class="len">0:22 · with sound</span>
+      </button>
+    </div>
+    <div class="stack">
+      <p class="eyebrow">From the team</p>
+      <h2>A 22-second hello from the Institute of Space Technology</h2>
+      <p class="lede">Team WYRD introduces Dust Twins at the BuilderSpace Challenge 2026, filmed on the campus of Pakistan's space university in Islamabad.</p>
+      <p><a class="textlink" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">Then try it yourself →</a></p>
     </div>
   </div>
 </section>
@@ -339,6 +367,13 @@ footer a:hover { color: var(--ink); }
     a.href = APP + u.pathname + u.search;
     a.rel = "noopener";
   });
+})();
+// Team clip: the poster shows until the visitor presses play; then the browser's own controls take over.
+(() => {
+  const box = document.getElementById("clip"), v = document.getElementById("clip-video"), b = document.getElementById("clip-play");
+  if (!box || !v || !b) return;
+  b.addEventListener("click", () => { v.controls = true; box.classList.add("on"); v.play().catch(() => {}); });
+  v.addEventListener("ended", () => { v.controls = false; box.classList.remove("on"); v.load(); });
 })();
 </script>
 </body>
