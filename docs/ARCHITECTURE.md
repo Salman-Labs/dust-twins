@@ -9,28 +9,37 @@ BuilderSpace Challenge 2026. One page that shows the app and its stack end to en
 
 A person types a goal in the browser. The app's server, on Cloud Run, runs the AI agent. The agent calls Gemini on Vertex AI, reads the app's own data and a live forecast, and streams its steps and the final plan back to the browser.
 
+<p align="center"><img src="readme/arch-end-to-end.png" alt="End to end. The browser sends an HTTPS request to Cloud Run and gets a streamed answer. On Google Cloud, Cloud Build builds the image, Artifact Registry stores it, Cloud Run runs the Next.js server and the AI agent, and Cloud Run calls Gemini on Vertex AI with a service account token. Terraform creates Artifact Registry and Cloud Run. Cloud Run sends only coordinates to the Open-Meteo forecast. Offline, before release, a Python pipeline turns NASA MERRA-2 and Mars dust records into static JSON and images that ship with the app." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
+
 ```mermaid
 flowchart LR
-  subgraph Offline
-    N[NASA MERRA-2 and Mars dust records] --> P[Python pipeline]
-    P --> D[Static JSON and images]
+  U["Browser: globes and agent screen"] <-->|"HTTPS request, streamed answer"| CR
+  subgraph GCP ["Google Cloud"]
+    CB["Cloud Build"] --> AR["Artifact Registry"]
+    AR --> CR["Cloud Run: Next.js server and AI agent"]
+    CR -->|"service account token"| VX["Vertex AI: Gemini"]
+    TF["Terraform"] -.->|"creates"| AR
+    TF -.->|"creates"| CR
   end
-  subgraph Google Cloud
-    CB[Cloud Build] --> AR[Artifact Registry]
-    AR --> CR[Cloud Run: Next.js server]
-    TF[Terraform] -. creates .-> CR
-    TF -. creates .-> AR
-    CR -- service account token --> VX[Vertex AI: Gemini]
+  CR -->|"coordinates only"| OM["Open-Meteo forecast"]
+  subgraph Offline ["Offline, before release"]
+    N["NASA MERRA-2 and Mars dust records"] --> P["Python pipeline"]
+    P --> D["Static JSON and images"]
   end
-  D --> CR
-  U[Browser: globes and agent screen] -- HTTPS --> CR
-  CR -- NDJSON stream --> U
-  CR -- coordinates only --> OM[Open-Meteo forecast]
+  D -->|"shipped with the app"| CR
 ```
+
+</details>
 
 ## 2. On Google Cloud
 
 <p align="center"><img src="readme/cloud.png" alt="On Google Cloud. The browser calls Cloud Run, the agent server, which scales from 0 to 3 instances in asia-south1. Cloud Run calls Vertex AI (Gemini, gemini-3.5-flash-lite, function calling) and, outside Google Cloud, the Open-Meteo live forecast for wind, rain and CAMS dust, sending coordinates only. Build, release and security: Cloud Build builds the container, Artifact Registry stores each release, Cloud Storage holds the Terraform state, and service accounts mean no API key is stored. Terraform: the whole setup is code, and one command rebuilds it." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
 
 ```mermaid
 flowchart TB
@@ -48,9 +57,16 @@ flowchart TB
   TF -.->|"creates"| AR
 ```
 
+</details>
+
 ## 3. Inside the AI agent: workflow and function calls
 
 The left column is the agent's six steps. Every step calls Gemini. Research and Revise let Gemini ask for function calls, which the server runs against the app's own data and a live forecast. The last check is plain code, not a model.
+
+<p align="center"><img src="readme/arch-agent-workflow.png" alt="The AI agent workflow. A team goal enters six steps on Cloud Run: Plan, Research (up to 8 rounds), Draft, Sceptic (a separate reviewer with fresh context), Revise, and Write. A code check with no model traces every figure and the travel limit; if it fails the plan is rewritten, at most twice; if it passes the field-test plan is returned. Every step calls Gemini on Vertex AI. Research and Revise make function calls: get_checks, get_twin_detail, get_twins and list_sites read the pipeline output shipped with the app, and get_live_conditions sends only coordinates to the Open-Meteo forecast." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
 
 ```mermaid
 flowchart TB
@@ -90,6 +106,8 @@ flowchart TB
   F1 & F2 & F3 & F4 --> DATA
   F5 -->|"coordinates only"| OM
 ```
+
+</details>
 
 ## 4. The stack
 
