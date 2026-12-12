@@ -4,6 +4,8 @@
 //   how.png    fingerprint ring, two rings lined up, the month bar with the test window
 //   app.png    the running app in a browser frame (needs the app on BASE)
 //   banner.png from banner.html
+//   agent.png  the six steps of the campaign agent, from agent.html
+//   cloud.png  the Google Cloud setup, from cloud.html
 // Run from a folder with puppeteer-core installed:  node build.cjs [app url, default http://localhost:3100]
 // Every figure is read from web/public/data. Written with AI assistance (Claude).
 const fs = require("fs");
@@ -161,7 +163,7 @@ const appFrame = () => HEAD + `<div style="padding:36px 56px 40px">
   await a.screenshot({ path: path.join(HERE, "app-shot.png") });
   await a.screenshot({ path: path.join(HERE, "globes-crop.png"), clip: { x: 300, y: 222, width: 760, height: 376 } });   // the two globes and their arc
   await a.close();
-  for (const name of ["banner", "found", "data", "how", "app"]) {
+  for (const name of ["banner", "agent", "cloud", "found", "data", "how", "app"]) {
     const p = await b.newPage();
     await p.setViewport({ width: 1280, height: 400, deviceScaleFactor: 2 });
     await p.goto("file://" + path.join(HERE, name + ".html"), { waitUntil: "networkidle0" });
