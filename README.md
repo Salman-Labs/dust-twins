@@ -3,10 +3,11 @@
 **Project links**
 
 - **Live app (Google Cloud Run):** [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app)
+- **AI agent:** open the live app and find *Plan a field-test campaign* at the top of the right-hand panel. [How it works](#the-campaign-agent)
 - **Story mode (guided 30-second walkthrough):** [open](https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1)
 - **Original Space Apps deployment:** [dust-twins-wyrd.vercel.app](https://dust-twins-wyrd.vercel.app)
-- **Demo video (52 s):** [watch](https://dust-twins-wyrd.vercel.app/media/dust-twins-local-60s.mp4)
-- **30-second video:** [watch](https://dust-twins-wyrd.vercel.app/media/dust-twins-demo-30s.mp4)
+- **Demo video of the Space Apps version (52 s):** [watch](https://dust-twins-wyrd.vercel.app/media/dust-twins-local-60s.mp4)
+- **30-second video of the Space Apps version:** [watch](https://dust-twins-wyrd.vercel.app/media/dust-twins-demo-30s.mp4)
 - **Slides (7):** [view in browser](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdust-twins-wyrd.vercel.app%2Fmedia%2Fdust-twins-deck.pptx) · [download .pptx](https://dust-twins-wyrd.vercel.app/media/dust-twins-deck.pptx)
 
 This project began at the NASA Space Apps Challenge 2026 in Islamabad, and this version extends it for the BuilderSpace Challenge 2026.
@@ -20,6 +21,68 @@ The Institute of Space Technology is Pakistan's space university, and the data r
 Dust on its solar panels ended NASA's InSight lander in 2022, and a planet-wide dust storm ended the Opportunity rover in 2018. Dust Twins compares 13 Mars years of orbital dust records with 24 years of NASA's Earth dust record and finds the places on Earth whose dust *behaves* most like each landing site's, then turns each match into a month-by-month test calendar.
 
 *These are **atmospheric dust-behaviour analogues** and **candidate test windows**: hypotheses to check on site, not predictions of dust settling or of solar power loss.*
+
+## What is new in this version
+
+| Addition | What it does | Where |
+| --- | --- | --- |
+| **Campaign agent** | Turns a team's goal, written in plain English, into a field-test plan. It plans its own steps, looks things up with tools, argues against its own pick and checks every number | [`web/app/api/agent/`](web/app/api/agent/) |
+| **Live data** | The agent reads a 7-day dust, wind and rain forecast for the place it is considering | `campaign.ts` |
+| **Google Cloud** | The app runs as a container on Cloud Run and calls Gemini on Vertex AI through a service account, with no API key stored | [`web/Dockerfile`](web/Dockerfile), [`cloudbuild.yaml`](cloudbuild.yaml) |
+| **Infrastructure as code** | Terraform creates the service, the image repository and the service accounts | [`infra/`](infra/) |
+
+## The campaign agent
+
+*Plan a field-test campaign* takes a goal such as "We are a student team at the Institute of Space Technology in Islamabad. We want to field-test a dust-cleaning solar panel for an InSight-like site. We have two weeks and can only travel inside Pakistan." It returns a place, test months, a backup, a go / caution / no-go label for each of the coming days, a measurement protocol, risks and a confidence level.
+
+It is an agent, not a single model call. Each step is shown on screen as it happens.
+
+```mermaid
+flowchart LR
+  G(["Team's goal"]) --> P["Makes a plan"]
+  P --> R["Looks things up"]
+  R --> D["Drafts a pick"]
+  D --> S["Argues against itself"]
+  S --> V["Decides whether to change"]
+  V --> C{"Checks every number"}
+  C -->|"a check fails (at most twice)"| W["Rewrite"]
+  W --> C
+  C -->|"passes"| F(["Field-test plan"])
+  R -.->|"tools"| T[("App data and live forecast")]
+  V -.->|"tools"| T
+```
+
+| Step | What the agent does |
+| --- | --- |
+| 1. Makes a plan | Reads the goal, extracts the limits (time, travel, months) and writes its own list of steps. A goal that is not about testing Mars dust or solar hardware is refused here |
+| 2. Looks things up | Calls tools in a loop and chooses which ones: the Mars sites, the Earth twins of a site, one twin in detail, the method checks, and the live forecast at a twin |
+| 3. Drafts a pick | Chooses a site, test months and a backup from what it looked up |
+| 4. Argues against itself | A second role with a fresh context sees only the facts and the draft, and attacks it. An objection that cites a figure not in the data is dropped |
+| 5. Decides whether to change | Weighs the objections, may look up another twin and its forecast, then keeps or changes its pick and says why |
+| 6. Checks every number | Code traces every figure in the plan to the data, checks the pick against the team's travel limits, and checks figures that are named ("the weakest part of the match"). A plan that fails goes back for a rewrite, at most twice. Anything still failing is shown to the user, not hidden |
+
+**How this maps to agentic behaviour**
+
+| Behaviour | In the agent |
+| --- | --- |
+| Multi-step planning | It writes its own plan first, shows it, and carries the plan and the limits into every later step |
+| Tool use | Five tools in a function-calling loop. Four read the app's data; one calls a live forecast service |
+| Self-correction | The sceptic's objections can reverse the pick. A failed number check forces a rewrite. Malformed model output is retried once |
+| Autonomous decisions | The model chooses its tools, its pick, whether to look further and whether to change its mind |
+
+**The model makes the choices; code does the arithmetic.** Matching countries, comparing two twins and turning a forecast into words ("wet", "strong gusts") are computed in code and handed to the model as stated facts, because a small model gets comparisons wrong.
+
+**One recorded run** ([`web/public/data/campaign_example.json`](web/public/data/campaign_example.json), 12 December 2026). The goal was a team in Lahore testing a coating for an Opportunity-like site, able to travel in Pakistan or India. The agent drafted Vihari, Punjab, Pakistan (match 0.883). The sceptic raised a blocking objection: Vihari is in a different dust regime from the Mars site. The agent looked up Khuldabad, Maharashtra, India and its forecast, and changed its pick to Khuldabad (match 0.836, same dust regime). The plan states that trade as its first risk. The run took 13 model calls, 7 lookups and 21 seconds; 13 figures were checked and none failed. Over seven runs of this goal the agent changed its pick five times and kept it twice.
+
+**What the agent does not do**
+
+- It keeps no memory between runs and runs only when asked.
+- It takes no action beyond writing the plan.
+- The forecast covers the coming days, not the recommended test months. The plan says whether this week falls inside them.
+- The go / caution / no-go labels follow rules in the prompt. Code checks the dates, not the labels.
+- A figure given the wrong name is caught only for the weakest and strongest part of a match.
+
+The live forecast comes from [Open-Meteo](https://open-meteo.com) (weather forecast, and dust and aerosol optical depth from the CAMS global forecast). Only the twin's coordinates are sent.
 
 ## What we found
 
@@ -79,10 +142,42 @@ Two further analyses run on the same data:
 - **Test Card and Test Calendar.** For each twin: which Earth months line up with which Mars season, how well, what matches, and what can never match.
 - **Dust regimes.** A second map layer: every cell on both planets grouped by the shape of its dust year.
 - **Evidence.** Seven method checks, published whichever way they came out.
+- **Plan a field-test campaign.** An AI agent turns a team's goal into a field-test plan ([how it works](#the-campaign-agent)).
 - **Argue against this twin.** An AI model reads one twin's figures and gives the strongest reasons the match could fail.
 - **Ask a planning question.** An AI model looks the answer up in the app's data, points the globes at it and states a caveat.
 - **Story mode.** The InSight story in five beats, two of them hands-on. Add `?story=1` to the URL.
 
+
+## Architecture and technology
+
+```mermaid
+flowchart TB
+  B["Browser: Next.js and React app with two three.js globes"] -->|"POST /api/agent, answer streamed line by line"| S
+  subgraph GCP ["Google Cloud (asia-south1)"]
+    S["Cloud Run: Next.js server in a container"]
+    S -->|"service account, no API key"| X["Vertex AI: Gemini"]
+    AR["Artifact Registry"] -->|"image"| S
+    CB["Cloud Build"] -->|"builds and pushes"| AR
+  end
+  S -->|"coordinates only"| OM["Open-Meteo: weather and dust forecast"]
+  S --> DATA[("Pipeline output shipped with the app")]
+  PIPE["Python pipeline over NASA and LMD data"] -->|"run offline"| DATA
+  TF["Terraform"] -.->|"creates"| S
+  TF -.->|"creates"| AR
+```
+
+| Layer | Technology |
+| --- | --- |
+| Web app | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| Globes | three.js with React Three Fiber |
+| AI model | Google Gemini (`gemini-3.5-flash-lite`) on Vertex AI, with function calling |
+| Agent | Plain TypeScript in [`web/app/api/agent/`](web/app/api/agent/): `core.ts` (tools, model call, number tracing), `campaign.ts` (the agent), `route.ts` (the endpoint and rate limits). No agent framework |
+| Hosting | Cloud Run, 0 to 3 instances, 1 CPU and 1 GiB each, 300-second request limit |
+| Build and release | Cloud Build, Artifact Registry, Terraform with state in Cloud Storage |
+| Live data | Open-Meteo forecast and air-quality services |
+| Data pipeline | Python: xarray, NumPy, SciPy, over NASA MERRA-2 and the Mars dust climatology |
+
+How it would grow: Cloud Run adds instances on demand and the app holds no session state, so the instance limit is one Terraform value. Two things are sized for a demo and would change first: the rate limit is counted in memory per instance (3 agent runs and 8 other AI requests per visitor every 5 minutes), and the forecast cache is per instance. Both would move to a shared store.
 
 ## Evidence, including what is weak
 
@@ -112,22 +207,11 @@ The top ten scores for a site sit close together (about 0.85 to 0.89). Read the 
 
 ## Use of AI
 
-AI tools (Claude) were used for background research, for proposing and writing the pipeline and web code, including the regime clustering, the storm-year detector and the two in-app AI features, and for drafting this README. Files written with AI assistance say so in their header comments. All numbers in the app come from the pipeline run on the data above; none were generated by an AI tool. No AI-generated images are used.
+AI tools (Claude) were used for background research, for proposing and writing the pipeline and web code, including the regime clustering, the storm-year detector and the three in-app AI features, and for drafting this README. Files written with AI assistance say so in their header comments. All numbers in the app come from the pipeline run on the data above; none were generated by an AI tool. No AI-generated images are used.
 
-**In the app.** Three features call an AI model (Google Gemini) at run time: *Argue against this twin*, *Ask a planning question* and *Plan a field-test campaign*. The model only receives figures produced by the pipeline. Every number it writes is checked against those figures afterwards: a reason that cites an untraceable number is dropped and the count is shown, and an answer that does is flagged. Both are labelled as AI-written in the interface. When the shared key is unavailable the app replays saved runs, labelled as such, and a visitor can use their own key, which stays in their browser.
+**In the app.** Three features call an AI model (Google Gemini) at run time: *Argue against this twin*, *Ask a planning question* and *Plan a field-test campaign*. The model only receives figures produced by the pipeline. Every number it writes is checked against those figures afterwards: a reason that cites an untraceable number is dropped and the count is shown, and an answer that does is flagged. All three are labelled as AI-written in the interface. When the shared key is unavailable the app replays saved runs, labelled as such, and a visitor can use their own key, which stays in their browser.
 
-**The campaign agent.** *Plan a field-test campaign* takes a team's goal in a sentence or two and returns a field-test plan. It is an agent, not a single model call, and each step is shown on screen as it happens:
-
-| Step | What the agent does | Where |
-|---|---|---|
-| Makes a plan | Reads the goal, extracts the constraints and writes its own list of steps | `web/app/api/agent/campaign.ts` |
-| Looks things up | Calls tools in a loop: Mars sites, Earth twins, one twin in detail, the method checks, and a live 7-day dust, wind and rain forecast at the twin | `campaign.ts`, `core.ts` |
-| Drafts a pick | Chooses a site, months and a backup from what it looked up | `campaign.ts` |
-| Argues against itself | A second role with a fresh context attacks the draft; objections that cite a figure not in the data are dropped | `campaign.ts` |
-| Decides whether to change | Weighs the objections, may look up another twin and its forecast, then keeps or changes its pick and says why | `campaign.ts` |
-| Checks every number | Code traces every figure in the plan to the data, checks the pick against the team's travel limits and checks named figures; a failed plan is sent back for a rewrite, at most twice, and anything left over is reported | `campaign.ts` |
-
-The model makes the choices; code does the arithmetic. Country matching, comparisons between twins and forecast thresholds are computed in code and handed to the model as stated facts, because a small model gets comparisons wrong. The live forecast comes from [Open-Meteo](https://open-meteo.com) (dust and aerosol optical depth from the CAMS global forecast); only the twin's coordinates are sent. The forecast covers the coming days, not the recommended test months, and the plan says so. The agent keeps no memory between runs and takes no action beyond writing the plan. On Google Cloud it calls Gemini on Vertex AI.
+The third feature is an agent with its own checks; see [The campaign agent](#the-campaign-agent).
 
 The story-mode narration (`web/public/audio/story-*.mp3`) is AI-generated speech, made with ElevenLabs text-to-speech from a script in `pipeline/narrate.py`. Each file carries that statement in its metadata.
 
@@ -146,17 +230,17 @@ pnpm dev                      # open http://localhost:3000
 pnpm build && pnpm start      # production build
 ```
 
-Optional: the two AI features (*Argue against this twin*, *Ask a planning question*) call Google Gemini. Put a key in `web/.env.local`:
+Optional: the three AI features (*Plan a field-test campaign*, *Argue against this twin*, *Ask a planning question*) call Google Gemini. Put a key in `web/.env.local`:
 
 ```bash
 GOOGLE_GENERATIVE_AI_API_KEY=your-key
 ```
 
-Without a key, both features show a saved example run, and a visitor can paste their own key in the app.
+Without a key, each feature shows a saved example run, labelled as such, and a visitor can paste their own key in the app.
 
 ### Deploy on Google Cloud
 
-The hosted app runs as a container on Cloud Run and calls Gemini on Vertex AI with a service account, so it needs no API key. Terraform in [`infra/`](infra/) creates the service, the image repository and the two service accounts; [`infra/README.md`](infra/README.md) has the commands.
+The hosted app runs as a container on Cloud Run and calls Gemini on Vertex AI with a service account, so it needs no API key. Terraform in [`infra/`](infra/) creates the service, the image repository and the two service accounts; [`infra/README.md`](infra/README.md) has the commands. The script uploads the working folder, so commit first.
 
 ```bash
 ./scripts/deploy.sh    # builds the image with Cloud Build, then rolls it out with Terraform
