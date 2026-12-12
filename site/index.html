@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dust Twins: where on Earth does dust behave like Mars?</title>
+<meta name="description" content="Dust Twins finds the places on Earth whose dust behaves like a Mars landing site, and an AI agent plans the field test. Open the live app.">
+<meta property="og:title" content="Dust Twins: where on Earth does dust behave like Mars?">
+<meta property="og:description" content="Find Earth's twins of five Mars landing sites, then let an AI agent plan your field test. Open the live app.">
+<meta property="og:image" content="assets/app.jpg">
+<meta name="theme-color" content="#0b0a09">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@87.5,400;87.5,500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Same warm neutral ramp as the app: Mars and Earth are data colours, dust is the only accent. */
+:root {
+  --bg: #0b0a09; --surface: #121110; --raise: #191715; --ink: #efe9df; --dim: #a8a196; --mute: #7a746a;
+  --line: rgba(239, 233, 223, 0.09); --line2: rgba(239, 233, 223, 0.16);
+  --mars: #d9694a; --earth: #8db8cc; --dust: #e6c07a; --ok: #9fc48d;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.mono { font-family: var(--mono); font-stretch: 87.5%; font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--mono); font-stretch: 87.5%; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dust); margin: 0 0 14px; }
+h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -0.02em; line-height: 1.08; text-wrap: balance; }
+h2 { font-size: clamp(28px, 4.2vw, 44px); }
+h3 { font-size: 20px; letter-spacing: -0.01em; line-height: 1.2; }
+p { margin: 0; }
+.lede { color: var(--dim); font-size: clamp(16px, 1.6vw, 18px); max-width: 62ch; }
+section { padding: clamp(64px, 9vw, 112px) 0; border-top: 1px solid var(--line); }
+
+/* buttons: the bright one always means "go to the app" */
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 14px; font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap; transition: transform 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out; }
+.btn-go { background: var(--ink); color: var(--bg); box-shadow: 0 0 0 1px rgba(239,233,223,0.2), 0 10px 40px -8px rgba(230,192,122,0.45); }
+.btn-go:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255,255,255,0.3), 0 14px 48px -6px rgba(230,192,122,0.6); }
+.btn-go .arrow { transition: transform 150ms ease-out; }
+.btn-go:hover .arrow { transform: translateX(4px); }
+.btn-ghost { color: var(--ink); border: 1px solid var(--line2); }
+.btn-ghost:hover { background: rgba(239,233,223,0.06); border-color: rgba(239,233,223,0.3); }
+.btn-sm { height: 40px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
+.btn-xl { height: 64px; padding: 0 34px; font-size: 19px; border-radius: 18px; }
+.textlink { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--line2); padding-bottom: 2px; }
+.textlink:hover { border-color: var(--dust); color: var(--dust); }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(11,10,9,0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; letter-spacing: -0.01em; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.nav { display: flex; align-items: center; gap: 26px; }
+.nav a.plain { color: var(--dim); text-decoration: none; font-size: 14px; }
+.nav a.plain:hover { color: var(--ink); }
+@media (max-width: 760px) { .nav a.plain { display: none; } }
+
+/* hero */
+.hero { border-top: 0; padding-top: clamp(48px, 7vw, 88px); padding-bottom: clamp(48px, 7vw, 88px); position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: -20% -10% auto -10%; height: 90%; pointer-events: none;
+  background: radial-gradient(40% 55% at 22% 30%, rgba(217,105,74,0.20), transparent 70%), radial-gradient(38% 50% at 80% 22%, rgba(141,184,204,0.14), transparent 70%); }
+.hero .wrap { position: relative; }
+.hero h1 { font-size: clamp(40px, 7.4vw, 84px); max-width: 15ch; }
+.hero h1 .mars { color: var(--mars); }
+.hero .lede { margin-top: 22px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; align-items: center; }
+.cta-note { margin-top: 14px; color: var(--mute); font-size: 13px; }
+.shot { margin-top: clamp(40px, 6vw, 68px); display: block; position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line2); background: var(--surface); text-decoration: none; box-shadow: 0 40px 120px -30px rgba(0,0,0,0.9), 0 0 0 1px rgba(0,0,0,0.4); transition: transform 300ms ease-out, border-color 300ms ease-out; }
+.shot:hover { transform: translateY(-4px); border-color: rgba(230,192,122,0.5); }
+.shot .chrome { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--raise); }
+.shot .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(239,233,223,0.16); }
+.shot .url { margin-left: 10px; font-size: 11px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shot .over { position: absolute; inset: 38px 0 0 0; display: grid; place-items: center; background: rgba(11,10,9,0.0); transition: background-color 250ms ease-out; }
+.shot:hover .over, .shot:focus-visible .over { background: rgba(11,10,9,0.55); }
+.shot .over span { opacity: 0; transform: translateY(8px); transition: opacity 250ms ease-out, transform 250ms ease-out; }
+.shot:hover .over span, .shot:focus-visible .over span { opacity: 1; transform: none; }
+.live { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ok); }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(159,196,141,0.6); animation: pulse 2s ease-out infinite; }
+@keyframes pulse { to { box-shadow: 0 0 0 10px rgba(159,196,141,0); } }
+
+/* numbers */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 44px; }
+.stats div { background: var(--surface); padding: 26px 22px; }
+.stats b { display: block; font-family: var(--mono); font-stretch: 87.5%; font-weight: 500; font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.02em; line-height: 1; }
+.stats span { display: block; margin-top: 10px; color: var(--dim); font-size: 14px; }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* why */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.selfies { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.selfies figure { margin: 0; }
+.selfies img { border-radius: 12px; border: 1px solid var(--line2); aspect-ratio: 5 / 3; object-fit: cover; width: 100%; }
+.selfies figcaption { margin-top: 8px; font-size: 12px; color: var(--dim); }
+.credit { grid-column: 1 / -1; font-size: 12px; color: var(--mute); margin: 0; }
+.stack > * + * { margin-top: 16px; }
+
+/* things to do */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
+@media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+.card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px; text-decoration: none; transition: border-color 200ms ease-out, transform 200ms ease-out, background-color 200ms ease-out; }
+.card:hover { border-color: rgba(230,192,122,0.45); transform: translateY(-3px); background: var(--raise); }
+.card .tag { align-self: flex-start; font-family: var(--mono); font-stretch: 87.5%; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.card h3 { margin-top: 18px; }
+.card p { margin-top: 10px; color: var(--dim); font-size: 15px; flex: 1; }
+.card .go { margin-top: 22px; font-weight: 600; font-size: 15px; color: var(--ink); display: inline-flex; gap: 8px; align-items: center; }
+.card:hover .go { color: var(--dust); }
+.card .go span { transition: transform 150ms ease-out; }
+.card:hover .go span { transform: translateX(4px); }
+
+/* agent steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 44px; counter-reset: s; list-style: none; padding: 0; }
+@media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+.steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.steps .pill { display: inline-block; font-family: var(--mono); font-stretch: 87.5%; font-size: 11px; letter-spacing: 0.14em; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--mars); color: var(--mars); }
+.steps .pill.code { border-color: var(--earth); color: var(--earth); }
+.steps h3 { margin-top: 14px; font-size: 19px; }
+.steps p { margin-top: 6px; color: var(--dim); font-size: 14.5px; }
+.goal { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--dust); border-radius: 12px; padding: 20px 22px; display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.goal q { quotes: none; color: var(--ink); font-size: 16px; max-width: 64ch; display: block; }
+.goal small { display: block; color: var(--mute); font-size: 12px; margin-bottom: 8px; font-family: var(--mono); font-stretch: 87.5%; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* twins table */
+.twins { margin-top: 36px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.twins .r { display: grid; grid-template-columns: 1.1fr 24px 1.5fr auto; gap: 14px; align-items: center; padding: 16px 22px; background: var(--surface); border-top: 1px solid var(--line); font-size: 15px; }
+.twins .r:first-child { border-top: 0; }
+.twins .m { color: var(--mars); font-weight: 600; }
+.twins .e { color: var(--earth); font-weight: 600; }
+.twins .a { color: var(--mute); }
+.twins .s { color: var(--dust); }
+.twins .pk { font-size: 11px; color: var(--ok); border: 1px solid rgba(159,196,141,0.4); border-radius: 999px; padding: 2px 8px; margin-left: 8px; font-weight: 500; white-space: nowrap; }
+@media (max-width: 560px) { .twins .r { grid-template-columns: 1fr auto; } .twins .a { display: none; } .twins .e { grid-column: 1; } .twins .s { grid-row: 1 / span 2; grid-column: 2; } }
+
+/* cloud */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding: 0; list-style: none; }
+.chips li { border: 1px solid var(--line2); border-radius: 999px; padding: 8px 16px; font-size: 14px; color: var(--ink); }
+.chips li b { font-weight: 600; }
+.chips li span { color: var(--dim); }
+
+/* final call */
+.final { text-align: center; position: relative; overflow: hidden; }
+.final::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 70% at 50% 100%, rgba(230,192,122,0.16), transparent 70%); }
+.final .wrap { position: relative; }
+.final h2 { font-size: clamp(34px, 6vw, 68px); max-width: 16ch; margin-inline: auto; }
+.final .lede { margin: 20px auto 0; }
+.final .cta-row { justify-content: center; margin-top: 38px; }
+.final .mono { margin-top: 18px; color: var(--mute); font-size: 12px; }
+
+footer { border-top: 1px solid var(--line); padding: 36px 0 110px; color: var(--mute); font-size: 13px; }
+footer .wrap { display: grid; gap: 12px; }
+footer a { color: var(--dim); }
+footer a:hover { color: var(--ink); }
+@media (min-width: 761px) { footer { padding-bottom: 48px; } }
+
+/* phone: the way into the app stays on screen */
+.dock { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 30; display: none; }
+.dock .btn { width: 100%; justify-content: center; height: 56px; }
+@media (max-width: 760px) { .dock { display: block; } .bar .btn { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Dust Twins, top of page"><img src="assets/icon.svg" alt="" width="30" height="30">Dust Twins</a>
+    <nav class="nav" aria-label="Page">
+      <a class="plain" href="#do">What you can do</a>
+      <a class="plain" href="#agent">The AI agent</a>
+      <a class="plain" href="#found">What we found</a>
+      <a class="btn btn-go btn-sm" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">Open the app <span class="arrow" aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">BuilderSpace Challenge 2026 · GDGoC IST, Islamabad</p>
+    <h1>Where on Earth does dust behave like <span class="mars">Mars</span>?</h1>
+    <p class="lede">Dust ended two NASA Mars missions. Dust Twins finds the places on Earth whose dust behaves most like each landing site, and the months to test there. Then an AI agent plans your field test.</p>
+    <div class="cta-row">
+      <a class="btn btn-go btn-xl" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">Open the live app <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1">Watch the 30-second story</a>
+    </div>
+    <p class="cta-note"><span class="live"><i></i>Live now</span> &nbsp;·&nbsp; Free, no sign-up, runs in your browser</p>
+
+    <a class="shot" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/" aria-label="Open the Dust Twins app">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url mono">dust-twins-mesh7rpqeq-el.a.run.app</span></div>
+      <img src="assets/app.jpg" width="1800" height="1125" alt="The Dust Twins app: a Mars globe and an Earth globe side by side, a list of Mars landing sites on the left and a list of Earth twins with match scores on the right">
+      <div class="over"><span class="btn btn-go btn-xl">Open the live app <span class="arrow" aria-hidden="true">→</span></span></div>
+    </a>
+
+    <div class="stats" aria-label="The data behind it">
+      <div><b>5</b><span>Mars landing sites</span></div>
+      <div><b>10</b><span>Earth twins for each site</span></div>
+      <div><b>13</b><span>Mars years of orbital dust records</span></div>
+      <div><b>24</b><span>years of NASA's Earth dust record</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap two">
+    <div class="stack">
+      <p class="eyebrow">Why it matters</p>
+      <h2>Dust is what ends solar missions on Mars</h2>
+      <p class="lede">Dust on its solar panels ended the InSight lander in 2022. A planet-wide dust storm ended the Opportunity rover in 2018.</p>
+      <p class="lede">Hardware that cleans or resists dust has to be tested somewhere on Earth first. The question is where, and in which months. Dust Twins answers it with data.</p>
+      <p><a class="textlink" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">See the answer in the app →</a></p>
+    </div>
+    <div class="selfies">
+      <figure><img src="assets/insight-first.jpg" width="900" height="512" loading="lazy" alt="InSight's first selfie: clean solar panels"><figcaption>December 2018: clean panels</figcaption></figure>
+      <figure><img src="assets/insight-last.jpg" width="900" height="540" loading="lazy" alt="InSight's final selfie: solar panels covered in red dust"><figcaption>April 2022: covered in dust</figcaption></figure>
+      <p class="credit">InSight's first and final selfies · NASA/JPL-Caltech</p>
+    </div>
+  </div>
+</section>
+
+<section id="do">
+  <div class="wrap">
+    <p class="eyebrow">What you can do in the app</p>
+    <h2>Three things to try, each takes a minute</h2>
+    <div class="cards">
+      <a class="card" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">
+        <span class="tag" style="color: var(--earth)">Explore</span>
+        <h3>Find a landing site's Earth twins</h3>
+        <p>Pick InSight, Opportunity, Spirit, Perseverance or Curiosity. Two globes turn to the match, and a calendar shows the months when the dust lines up.</p>
+        <span class="go">Explore the twins <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="card" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">
+        <span class="tag" style="color: var(--dust)">AI agent</span>
+        <h3>Have an agent plan your field test</h3>
+        <p>Describe your team and your limits in a sentence or two. Watch the agent plan, look things up, argue against its own pick and check its numbers.</p>
+        <span class="go">Plan a campaign <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="card" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">
+        <span class="tag" style="color: var(--mars)">Evidence</span>
+        <h3>Check the method, weak spots included</h3>
+        <p>Every match is tested against shuffled seasons and split years. The app shows where the evidence is strong and where it is not.</p>
+        <span class="go">Read the evidence <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="agent">
+  <div class="wrap">
+    <p class="eyebrow">The AI agent</p>
+    <h2>It does not answer in one shot. It works in six steps, on screen.</h2>
+    <p class="lede" style="margin-top: 18px">The model makes the choices. Code checks every figure against the data, and sends the plan back if one does not trace.</p>
+    <ol class="steps">
+      <li><span class="pill">1 · GEMINI</span><h3>Makes a plan</h3><p>Reads your goal and writes its own steps</p></li>
+      <li><span class="pill">2 · GEMINI</span><h3>Looks things up</h3><p>Five tools, including a live 7-day dust and wind forecast</p></li>
+      <li><span class="pill">3 · GEMINI</span><h3>Drafts a pick</h3><p>A site, the months and a backup</p></li>
+      <li><span class="pill">4 · GEMINI</span><h3>Argues against itself</h3><p>A second role with a fresh context attacks the draft</p></li>
+      <li><span class="pill">5 · GEMINI</span><h3>Keeps or changes its pick</h3><p>It may look up another site first, then says why</p></li>
+      <li><span class="pill code">6 · CODE</span><h3>Checks every number</h3><p>Sends the plan back for up to two rewrites</p></li>
+    </ol>
+    <div class="goal">
+      <div><small>Try this goal in the app</small><q>We are a university team in Lahore testing a dust-repelling coating for an Opportunity-like site. We have three weeks and can travel inside Pakistan or India.</q></div>
+      <a class="btn btn-go" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">Run the agent <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="found">
+  <div class="wrap">
+    <p class="eyebrow">What we found</p>
+    <h2>The closest Earth twin of each landing site</h2>
+    <p class="lede" style="margin-top: 18px">A score of 1 would be a perfect match. All ten top twins beat the shuffled-seasons baseline at every site. Two of the five closest twins are in Pakistan, so a student team at the Institute of Space Technology could test close to home.</p>
+    <div class="twins" role="table" aria-label="Closest Earth twin for each Mars landing site">
+      <div class="r" role="row"><span class="m" role="cell">InSight</span><span class="a" aria-hidden="true">→</span><span class="e" role="cell">Bechar, Algeria</span><span class="s mono" role="cell">0.89</span></div>
+      <div class="r" role="row"><span class="m" role="cell">Opportunity</span><span class="a" aria-hidden="true">→</span><span class="e" role="cell">Vihari, Punjab <span class="pk">Pakistan</span></span><span class="s mono" role="cell">0.88</span></div>
+      <div class="r" role="row"><span class="m" role="cell">Spirit</span><span class="a" aria-hidden="true">→</span><span class="e" role="cell">Diplo, Sindh <span class="pk">Pakistan</span></span><span class="s mono" role="cell">0.88</span></div>
+      <div class="r" role="row"><span class="m" role="cell">Perseverance</span><span class="a" aria-hidden="true">→</span><span class="e" role="cell">Ndele, Central African Republic</span><span class="s mono" role="cell">0.91</span></div>
+      <div class="r" role="row"><span class="m" role="cell">Curiosity</span><span class="a" aria-hidden="true">→</span><span class="e" role="cell">Jambusar, Gujarat, India</span><span class="s mono" role="cell">0.89</span></div>
+    </div>
+    <p style="margin-top: 22px"><a class="textlink" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">See all ten twins for each site, with the test months →</a></p>
+  </div>
+</section>
+
+<section id="cloud">
+  <div class="wrap">
+    <p class="eyebrow">How it runs</p>
+    <h2>Built on Google Cloud</h2>
+    <p class="lede" style="margin-top: 18px">The app is a container on Cloud Run. The agent calls Gemini on Vertex AI through a service account, so no API key is stored. Terraform creates all of it.</p>
+    <ul class="chips">
+      <li><b>Cloud Run</b> <span>· the app and this page</span></li>
+      <li><b>Vertex AI</b> <span>· Gemini</span></li>
+      <li><b>Cloud Build</b> <span>· container builds</span></li>
+      <li><b>Artifact Registry</b> <span>· images</span></li>
+      <li><b>Terraform</b> <span>· infrastructure as code</span></li>
+    </ul>
+    <p style="margin-top: 26px"><a class="textlink" href="https://github.com/Salman-Labs/dust-twins">Read the code and the technical notes on GitHub →</a></p>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <p class="eyebrow">Your turn</p>
+    <h2>Reading about it is not the same. Go and try it.</h2>
+    <p class="lede">Pick a landing site, watch the globes turn to its twin, then give the agent a goal and watch it change its own mind.</p>
+    <div class="cta-row">
+      <a class="btn btn-go btn-xl" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">Open the live app <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1">Watch the 30-second story</a>
+    </div>
+    <p class="mono">dust-twins-mesh7rpqeq-el.a.run.app</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>These are atmospheric dust-behaviour analogues and candidate test windows: hypotheses to check on site, not predictions of dust settling or of solar power loss.</p>
+    <p>Mars dust: Montabone et al. (CC BY-SA 3.0). Earth dust: NASA MERRA-2. Photos: NASA/JPL-Caltech. Live forecast: <a href="https://open-meteo.com">Open-Meteo</a>, with dust from the CAMS global forecast.</p>
+    <p>Dust Twins · Team WYRD · BuilderSpace Challenge 2026, GDGoC IST with GDG Islamabad · <a href="https://github.com/Salman-Labs/dust-twins">GitHub</a></p>
+  </div>
+</footer>
+
+<div class="dock"><a class="btn btn-go" data-app href="https://dust-twins-mesh7rpqeq-el.a.run.app/">Open the live app <span class="arrow" aria-hidden="true">→</span></a></div>
+
+<script>
+// One place to change where the app lives; every link marked data-app follows it.
+(() => {
+  const APP = "https://dust-twins-mesh7rpqeq-el.a.run.app";
+  document.querySelectorAll("a[data-app]").forEach((a) => {
+    const u = new URL(a.getAttribute("href"));
+    a.href = APP + u.pathname + u.search;
+    a.rel = "noopener";
+  });
+})();
+</script>
+</body>
+</html>
