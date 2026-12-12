@@ -13,7 +13,7 @@ closest Earth "twins" of each site, and shows them on two globes. An AI agent th
 
 - **Live app:** https://dust-twins-mesh7rpqeq-el.a.run.app
 - **Source:** https://github.com/Salman-Labs/dust-twins
-- **Demo video (2 min 45 s):** https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4
+- **Demo video (2 min 45 s):** https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-demo.mp4
 - **This version adds:** the campaign agent, the move to Google Cloud, and Terraform.
 
 ## 2. Technology stack
