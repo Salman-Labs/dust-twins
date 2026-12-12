@@ -6,6 +6,8 @@
 //   banner.png from banner.html
 //   agent.png  the six steps of the campaign agent, from agent.html
 //   cloud.png  the Google Cloud setup, from cloud.html
+// The README uses lossless WebP copies of these (same pixels, lighter to load). After a rebuild, for each one:
+//   cwebp -lossless -exact -z 9 name.png -o name.webp   then delete the .png
 // Run from a folder with puppeteer-core installed:  node build.cjs [app url, default http://localhost:3100]
 // Every figure is read from web/public/data. Written with AI assistance (Claude).
 const fs = require("fs");

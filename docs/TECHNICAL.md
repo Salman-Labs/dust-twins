@@ -77,6 +77,11 @@ calls Gemini and the live forecast. It is the highlighted box in the diagram.
 
 The same architecture, drawn three ways on one page, is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+<p align="center"><img src="readme/arch-google-cloud.webp" alt="Google Cloud, with the AI agent as its own highlighted box. Inside Cloud Run, one container that scales 0 to 3, are the web app (Next.js server: pages and data files), the AI agent (campaign planner: plan, research, draft, critique, revise, verify) and the twin data shipped with the app. The browser loads pages from the web app and posts a goal to the agent at /api/agent; the agent streams its steps and plan back. The agent makes model calls to Gemini on Vertex AI with a service account and no API key, function calls to the twin data, and a function call with coordinates only to the Open-Meteo weather and dust forecast. Cloud Build builds and pushes the image to Artifact Registry, which supplies Cloud Run. Terraform creates Cloud Run and Artifact Registry. A Python pipeline over NASA and LMD data, run offline, produces the twin data." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
+
 ```mermaid
 flowchart TB
   B["Browser: Next.js and React app with two three.js globes"]
@@ -102,6 +107,8 @@ flowchart TB
   style AG fill:#fde9b8,stroke:#b45309,stroke-width:3px,color:#1f1300
 ```
 
+</details>
+
 - **The science runs offline.** The pipeline scores every land cell on Earth against each Mars site and
   writes small result files. The web app only reads those files, so pages are fast and cheap to serve.
 - **One container, two parts.** The Next.js server serves the pages and the data files (the web app) and
@@ -113,6 +120,11 @@ flowchart TB
 ## 4. The campaign agent
 
 The workflow and its function calls, as a diagram. The left column is the agent's six steps; every step calls Gemini, Research and Revise may ask for function calls, and the last check is plain code.
+
+<p align="center"><img src="readme/arch-agent-workflow.webp" alt="The AI agent workflow. A team goal enters six steps on Cloud Run: Plan, Research (up to 8 rounds), Draft, Sceptic (a separate reviewer with fresh context), Revise, and Write. A code check with no model traces every figure and the travel limit; if it fails the plan is rewritten, at most twice; if it passes the field-test plan is returned. Every step calls Gemini on Vertex AI. Research and Revise make function calls: get_checks, get_twin_detail, get_twins and list_sites read the pipeline output shipped with the app, and get_live_conditions sends only coordinates to the Open-Meteo forecast." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
 
 ```mermaid
 flowchart TB
@@ -152,6 +164,8 @@ flowchart TB
   F1 & F2 & F3 & F4 --> DATA
   F5 -->|"coordinates only"| OM
 ```
+
+</details>
 
 Code: `web/app/api/agent/campaign.ts` (agent), `core.ts` (data facts, tools, number check, model call),
 `route.ts` (endpoint and guards), `web/lib/campaign-types.ts` (the event contract), and
