@@ -81,7 +81,7 @@ await at(S[9] + 3.0);
 await ev(() => { const h = window.byText("h4", "Rover ground truth"); h.scrollIntoView({ block: "start" }); document.querySelector("main").scrollTop = 0; scrollTo(0, 0); window.lookAt(h.closest("div.border-t"), 760, -18); window.cap("And it agrees with the rovers' own dust readings"); });
 await at(S[10] - CUT);
 // 11. "Dust Twins. Test on Earth, before you fly."
-await ev(() => { window.cap(null); window.card('<h1>{mark}Dust Twins</h1><p>Test on Earth, before you fly</p><div class="url">dust-twins.vercel.app</div><p style="font-size:22px;margin-top:34px">Built on NASA MERRA-2 and Mars orbiter dust records · Team WYRD</p>'); });
+await ev(() => { window.cap(null); window.card('<h1>{mark}Dust Twins</h1><p>Test on Earth, before you fly</p><div class="url">dust-twins-mesh7rpqeq-el.a.run.app</div><p style="font-size:22px;margin-top:34px">Built on NASA MERRA-2 and Mars orbiter dust records · Team WYRD</p>'); });
 await at(total + 0.4);
 
 const video = await page.video().path();

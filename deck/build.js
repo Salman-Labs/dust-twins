@@ -59,7 +59,7 @@ pres.addSection({ title: "Dust Twins" });
   mark(s, M, 1.55, 0.62);
   T(s, "Dust Twins", { x: M, y: 2.5, w: 6, h: 1.1, fontSize: 66, bold: true });
   T(s, "Where on Earth does dust behave like it does at a Mars landing site, and in which months?", { x: M, y: 3.75, w: 5.0, h: 1.3, fontSize: 21, color: DIM });
-  T(s, "dust-twins.vercel.app", { x: M, y: 5.45, w: 5, h: 0.4, fontSize: 18, color: DUST, fontFace: "Courier New" });
+  T(s, "dust-twins-mesh7rpqeq-el.a.run.app", { x: M, y: 5.45, w: 5.5, h: 0.4, fontSize: 16, color: DUST, fontFace: "Courier New" });
   T(s, "Team WYRD · BuilderSpace Challenge 2026\nGDGoC IST with GDG Islamabad · Islamabad", { x: M, y: 6.25, w: 6.4, h: 0.7, fontSize: 13, color: MUTE });
   s.addNotes("Dust Twins matches Mars landing sites to places on Earth by how atmospheric dust behaves over a year, and gives each match a month-by-month test calendar.");
 }
@@ -209,7 +209,7 @@ pres.addSection({ title: "Dust Twins" });
   mark(s, 9.3, 1.95, 0.42);
   T(s, "Test on Earth,\nbefore you fly", { x: 9.3, y: 2.75, w: 3.2, h: 1.2, fontSize: 26, bold: true });
   T(s, "Live app", { x: 9.3, y: 4.15, w: 3.2, h: 0.28, fontSize: 12, color: MUTE });
-  T(s, "dust-twins.vercel.app", { x: 9.3, y: 4.43, w: 3.3, h: 0.35, fontSize: 15, color: DUST, fontFace: "Courier New" });
+  T(s, "dust-twins-mesh7rpqeq-el.a.run.app", { x: 9.3, y: 4.43, w: 3.35, h: 0.35, fontSize: 10.5, color: DUST, fontFace: "Courier New" });
   T(s, "Code and data pipeline", { x: 9.3, y: 4.95, w: 3.2, h: 0.28, fontSize: 12, color: MUTE });
   T(s, "github.com/Salman-Labs/dust-twins", { x: 9.3, y: 5.23, w: 3.35, h: 0.35, fontSize: 10.5, color: INK, fontFace: "Courier New" });
   T(s, "AI tools (Claude, Gemini, ElevenLabs) were used and are declared in the README", { x: 9.3, y: 5.8, w: 3.2, h: 0.7, fontSize: 11, color: MUTE });
