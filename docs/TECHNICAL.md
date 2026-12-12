@@ -4,12 +4,39 @@ BuilderSpace Challenge 2026 · GDG on Campus, Institute of Space Technology, wit
 
 ## 1. Overview
 
-Dust Twins answers one question for teams that build Mars hardware: **where on Earth, and in which months,
-does dust in the air behave the way it does at a Mars landing site?**
+What the submission checklist asks for, and where it is in this document:
+
+| Asked for | Where |
+|---|---|
+| Problem and solution | This section |
+| Stack | [2. Technology stack](#2-technology-stack) |
+| Architecture | [3. Architecture](#3-architecture), and on one page in [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Google tools used | [6. Google tools and Google Cloud resources](#6-google-tools-and-google-cloud-resources) |
+| Setup guide | [7. Setup](#7-setup) |
+
+### Problem
+
+Dust ends solar-powered Mars missions. Dust on its solar panels ended NASA's InSight lander in 2022, and a planet-wide dust storm ended the Opportunity rover in 2018. Teams that build dust-cleaning hardware need to test it somewhere on Earth where dust behaves like it does at the landing site. The tests we found ran in lab chambers, and we did not find a field site chosen for its dust climate. Choosing a place and a month by hand means reading two planets' dust records, and then checking the weather for the week of the trip.
+
+### Solution
+
+Dust Twins answers one question: **where on Earth, and in which months, does dust in the air behave the way it does at a Mars landing site?**
 
 It compares 24 years of Earth dust data with the dust record at five Mars landing sites, ranks the ten
 closest Earth "twins" of each site, and shows them on two globes. An AI agent then turns a team's goal
 ("two weeks, only inside Pakistan, a site like InSight's") into a checked field-test plan.
+
+### Who it is for, and what they can do
+
+Student teams and labs that build hardware for dusty Mars sites. In the app they can:
+
+- **Pick a Mars landing site** and see its ten closest Earth twins on the two globes.
+- **Read a test calendar** for each twin: which Earth months line up with which Mars season.
+- **Plan a field-test campaign.** The AI agent takes a goal in plain English and returns a place, months, a backup, go or no-go days for the coming week, a protocol, risks and a confidence level.
+- **Argue against a twin** and **ask a planning question**, two smaller AI features.
+- **Check the evidence.** The method checks are shown whichever way they came out.
+
+### Links
 
 - **Live app:** https://dust-twins-mesh7rpqeq-el.a.run.app
 - **Source:** https://github.com/Salman-Labs/dust-twins
@@ -171,7 +198,24 @@ are in `web/lib/campaign-types.ts`, which both the server and the screen import.
 - **Ask a planning question** (`mode: "ask"`): a function-calling loop over the four data tools that also
   turns the globes to its answer.
 
-## 6. Google Cloud resources
+## 6. Google tools and Google Cloud resources
+
+### Google tools used
+
+| Google tool | What we used it for | Where to see it |
+|---|---|---|
+| Gemini on Vertex AI | The model behind the campaign agent and the two smaller AI features, with function calling and structured output | `web/app/api/agent/` |
+| Cloud Run | Runs the app and the agent as a container | [Live app](https://dust-twins-mesh7rpqeq-el.a.run.app) |
+| Cloud Build | Builds the container image | `cloudbuild.yaml` |
+| Artifact Registry | Stores each release image | `infra/` |
+| Cloud Storage | Holds the Terraform state | `infra/` |
+| IAM service accounts | The app signs in to Vertex AI with a service account, so no API key is stored | `infra/` |
+| Cloud Logging | Server and build logs | Enabled in `infra/` |
+| Google Stitch | Designed the campaign panel | [submission/stitch/](submission/stitch/) |
+| Google AI Studio | Tested the agent's prompts on the same model | [submission/ai-studio/](submission/ai-studio/) |
+| Google Antigravity | Reviewed the project before release: security, infrastructure and code optimisation | [9. Use of AI tools](#9-use-of-ai-tools) |
+
+### Google Cloud resources
 
 All created by Terraform in `infra/`, in project `gdp-event-cwgd6l`.
 
