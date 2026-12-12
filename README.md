@@ -122,7 +122,7 @@ The live forecast comes from [Open-Meteo](https://open-meteo.com) (weather forec
 
 ## Architecture and technology
 
-<p align="center"><img src="docs/readme/cloud.png" alt="On Google Cloud. The browser calls Cloud Run, the agent server, which scales from 0 to 3 instances in asia-south1. Cloud Run calls Vertex AI (Gemini, gemini-3.5-flash-lite, function calling) and, outside Google Cloud, the Open-Meteo live forecast for wind, rain and CAMS dust, sending coordinates only. Build, release and security: Cloud Build builds the container, Artifact Registry stores each release, Cloud Storage holds the Terraform state, and service accounts mean no API key is stored. Terraform: the whole setup is code, and one command rebuilds it." width="100%"></p>
+<p align="center"><img src="docs/readme/cloud.png" alt="On Google Cloud. The browser calls Cloud Run, one container that scales from 0 to 3 instances in asia-south1. Inside Cloud Run are two parts: the web app (Next.js, two globes, the twin data) and, highlighted, the AI agent, a campaign planner that plans, looks facts up, argues against itself and checks every number. The agent calls Vertex AI (Gemini, gemini-3.5-flash-lite, the agent's model, with function calling) and, outside Google Cloud, the Open-Meteo live forecast, the agent's live tool for wind, rain and CAMS dust, sending coordinates only. Build, release and security: Cloud Build builds the container, Artifact Registry stores each release, Cloud Storage holds the Terraform state, and service accounts mean no API key is stored. Terraform: the whole setup is code, and one command rebuilds it." width="100%"></p>
 
 <details open>
 <summary>Architecture diagrams: the AI workflow and the cloud setup</summary>
@@ -168,22 +168,31 @@ flowchart TB
   F5 -->|"coordinates only"| OM
 ```
 
-**On Google Cloud.** Where that workflow runs, and how it is built and deployed.
+**On Google Cloud.** Cloud Run runs one container with two parts: the web app and the AI agent, highlighted. The browser sends the goal to the agent and gets its steps and plan streamed back. The agent makes model calls to Gemini on Vertex AI, and function calls to the twin data and the Open-Meteo forecast.
 
 ```mermaid
 flowchart TB
-  B["Browser: Next.js and React app with two three.js globes"] -->|"POST /api/agent, answer streamed line by line"| S
+  B["Browser: Next.js and React app with two three.js globes"]
   subgraph GCP ["Google Cloud (asia-south1)"]
-    S["Cloud Run: Next.js server in a container<br/>runs the agent workflow and its function calls"]
-    S <-->|"model calls: service account, no API key"| X["Vertex AI: Gemini"]
-    AR["Artifact Registry"] -->|"image"| S
+    subgraph CR ["Cloud Run: one container, scales 0 to 3"]
+      W["Web app<br/>Next.js server: pages and data files"]
+      AG["AI agent: campaign planner<br/>plan, research, draft, critique, revise, verify"]
+      DATA[("Twin data<br/>pipeline output shipped with the app")]
+    end
+    X["Vertex AI: Gemini"]
+    AR["Artifact Registry"] -->|"image"| CR
     CB["Cloud Build"] -->|"builds and pushes"| AR
   end
-  S -->|"coordinates only"| OM["Open-Meteo: weather and dust forecast"]
-  S --> DATA[("Pipeline output shipped with the app")]
+  B -->|"pages"| W
+  B <-->|"POST /api/agent: goal in, steps and plan streamed back"| AG
+  AG <-->|"model calls: service account, no API key"| X
+  AG -->|"function calls"| DATA
+  W --> DATA
+  AG -->|"function call, coordinates only"| OM["Open-Meteo: weather and dust forecast"]
   PIPE["Python pipeline over NASA and LMD data"] -->|"run offline"| DATA
-  TF["Terraform"] -.->|"creates"| S
+  TF["Terraform"] -.->|"creates"| CR
   TF -.->|"creates"| AR
+  style AG fill:#fde9b8,stroke:#b45309,stroke-width:3px,color:#1f1300
 ```
 
 </details>

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- On Google Cloud. One of the two architecture cards in the README; the demo video shows the same two cards.
+<!-- On Google Cloud, with the AI agent shown as its own component inside Cloud Run. One of the architecture cards in the README.
      Rendered to ../cloud.png by build.cjs. Written with AI assistance (Claude). -->
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@87.5,400;87.5,500&family=Schibsted+Grotesk:wght@400;500;600&display=block">
@@ -33,15 +33,23 @@ html,body{background:none} body{margin:0;width:1280px;position:relative} body>di
 .vc .bar span{margin-left:14px}
 .vc{position:static;opacity:1;display:block;padding:44px 50px 48px}
 .vc .box{opacity:1}
+.vc .cr{padding:14px 16px 16px}
+.vc .cr .in{border:2px solid #3a342c;border-radius:12px;padding:10px 14px;background:#0b0a09;margin-top:10px}
+.vc .cr .in b{font-size:22px} .vc .cr .in span{font-size:17px;margin-top:4px}
+.vc .cr .in.agent{border-color:#e6c07a;background:#241d12;box-shadow:0 0 30px rgba(230,192,122,.22)}
+.vc .tag.a{color:#e6c07a;margin-bottom:6px}
 .vc .eb{font-stretch:87.5%} .vc .tag,.vc .sub{font-stretch:87.5%}
 </style></head><body><div class="card">
 <div class="vc" id="vc-b">
 <div class="eb">Architecture</div><h2>On Google Cloud</h2>
 <div class="row">
-<div class="box" id="a-br" style="width:200px"><i class="tag x" style="font-style:normal">You</i><b>Browser</b><span>The app you see</span></div><div class="arrow">→</div>
-<div id="a-cr-wrap" style="width:400px"><div class="box" id="a-cr"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Cloud Run</b><span>Agent server · scales 0 to 3 · asia&#8209;south1</span></div></div><div class="arrow">→</div>
-<div class="col"><div class="box" id="a-ge"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Vertex AI</b><span>Gemini · gemini-3.5-flash-lite · function calling</span></div>
-<div class="box" id="a-om"><i class="tag x" style="font-style:normal">Outside</i><b>Open-Meteo live forecast</b><span>Wind, rain, CAMS dust · coordinates only</span></div></div>
+<div class="box" id="a-br" style="width:176px"><i class="tag x" style="font-style:normal">You</i><b>Browser</b><span>The app you see</span></div><div class="arrow">→</div>
+<div id="a-cr-wrap" style="width:478px"><div class="box cr" id="a-cr"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Cloud Run</b><span>One container · scales 0 to 3 · asia&#8209;south1</span>
+<div class="in"><b>Web app</b><span>Next.js · two globes · the twin data</span></div>
+<div class="in agent" id="a-ag"><i class="tag a" style="font-style:normal">Agentic AI</i><b>AI agent · campaign planner</b><span>Plans · looks facts up · argues against itself · checks every number</span></div>
+</div></div><div class="arrow">→</div>
+<div class="col"><div class="box" id="a-ge"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Vertex AI</b><span>Gemini · gemini-3.5-flash-lite · the agent's model, with function calling</span></div>
+<div class="box" id="a-om"><i class="tag x" style="font-style:normal">Outside</i><b>Open-Meteo live forecast</b><span>The agent's live tool · wind, rain, CAMS dust · coordinates only</span></div></div>
 </div>
 <div class="sub">Build, release and security</div>
 <div class="grid4">

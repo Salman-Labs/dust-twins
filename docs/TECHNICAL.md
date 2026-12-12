@@ -62,29 +62,50 @@ Student teams and labs that build hardware for dusty Mars sites. In the app they
 
 ## 3. Architecture
 
+The AI agent is its own component. It runs inside Cloud Run, next to the web app, and it is the part that
+calls Gemini and the live forecast. It is the highlighted box in the diagram.
+
+| Component | What it is | Where it runs | What it talks to |
+|---|---|---|---|
+| **AI agent (campaign planner)** | Six steps: plan, research, draft, critique, revise, verify. Code in `web/app/api/agent/` | Cloud Run, endpoint `POST /api/agent` | Gemini on Vertex AI (model calls), the twin data and Open-Meteo (function calls), the browser (streamed steps and plan) |
+| Web app | Next.js server: pages, two globes, data files | Cloud Run, same container | The browser, the twin data |
+| Twin data | Static JSON and images from the pipeline | Shipped inside the container | Read by the web app and by the agent's function calls |
+| Gemini | `gemini-3.5-flash-lite`, with function calling | Vertex AI | Called by the agent with a service account |
+| Live forecast | Wind, rain and dust for the coming week | Open-Meteo, outside Google Cloud | Called by the agent; only coordinates are sent |
+| Data pipeline | Python over NASA MERRA-2 and Mars dust records | Offline, before release | Writes the twin data |
+| Build and release | Cloud Build, Artifact Registry, Terraform | Google Cloud | Builds, stores and deploys the container |
+
+The same architecture, drawn three ways on one page, is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```mermaid
-flowchart LR
-  subgraph Offline
-    N[NASA MERRA-2 and Mars dust records] --> P[Python pipeline]
-    P --> D[Static JSON and images]
+flowchart TB
+  B["Browser: Next.js and React app with two three.js globes"]
+  subgraph GCP ["Google Cloud (asia-south1)"]
+    subgraph CR ["Cloud Run: one container, scales 0 to 3"]
+      W["Web app<br/>Next.js server: pages and data files"]
+      AG["AI agent: campaign planner<br/>plan, research, draft, critique, revise, verify"]
+      DATA[("Twin data<br/>pipeline output shipped with the app")]
+    end
+    X["Vertex AI: Gemini"]
+    AR["Artifact Registry"] -->|"image"| CR
+    CB["Cloud Build"] -->|"builds and pushes"| AR
   end
-  subgraph Google Cloud
-    CB[Cloud Build] --> AR[Artifact Registry]
-    AR --> CR[Cloud Run: Next.js server]
-    TF[Terraform] -. creates .-> CR
-    TF -. creates .-> AR
-    CR -- service account token --> VX[Vertex AI: Gemini]
-  end
-  D --> CR
-  U[Browser: globes and agent screen] -- HTTPS --> CR
-  CR -- NDJSON stream --> U
-  CR -- coordinates only --> OM[Open-Meteo forecast]
+  B -->|"pages"| W
+  B <-->|"POST /api/agent: goal in, steps and plan streamed back"| AG
+  AG <-->|"model calls: service account, no API key"| X
+  AG -->|"function calls"| DATA
+  W --> DATA
+  AG -->|"function call, coordinates only"| OM["Open-Meteo: weather and dust forecast"]
+  PIPE["Python pipeline over NASA and LMD data"] -->|"run offline"| DATA
+  TF["Terraform"] -.->|"creates"| CR
+  TF -.->|"creates"| AR
+  style AG fill:#fde9b8,stroke:#b45309,stroke-width:3px,color:#1f1300
 ```
 
 - **The science runs offline.** The pipeline scores every land cell on Earth against each Mars site and
   writes small result files. The web app only reads those files, so pages are fast and cheap to serve.
-- **One container.** The Next.js server serves the pages, the data files and the agent endpoint
-  (`POST /api/agent`).
+- **One container, two parts.** The Next.js server serves the pages and the data files (the web app) and
+  runs the AI agent behind one endpoint (`POST /api/agent`).
 - **No API key in production.** Cloud Run runs as a dedicated service account that holds one role,
   `roles/aiplatform.user`. The server asks the metadata server for a short-lived token and calls Vertex AI.
 - **The agent streams its work.** Each step is sent to the browser as one JSON line as it happens.
@@ -221,7 +242,7 @@ All created by Terraform in `infra/`, in project `gdp-event-cwgd6l`.
 
 | Resource | Name | Purpose |
 |---|---|---|
-| Cloud Run service | `dust-twins` | The web app and agent. Port 8080, 1 CPU, 1 GiB, 0 to 3 instances, public. |
+| Cloud Run service | `dust-twins` | The web app and the AI agent, in one container. Port 8080, 1 CPU, 1 GiB, 0 to 3 instances, public. |
 | Artifact Registry repository | `dust-twins` | Container images |
 | Service account | `dust-twins-run` | Runtime identity; Vertex AI user only |
 | Service account | `dust-twins-build` | Cloud Build identity; push images, write logs, read build source |
