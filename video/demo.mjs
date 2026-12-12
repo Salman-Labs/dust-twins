@@ -2,14 +2,14 @@
 // The script drives the app like a visitor would and adds only what a video needs: a title card,
 // an end card, short captions and camera moves (a CSS transform on the page; nothing is faked).
 // Run from a folder with playwright installed:  node demo.mjs [base url]
-// Written with SI assistance (Claude). Narration is SI-generated speech (ElevenLabs).
+// Written with AI assistance (Claude). Narration is AI-generated speech (ElevenLabs).
 import { openStage } from "./stage.mjs";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 const BASE = process.argv[2] ?? "http://localhost:3100";
-const ROOT = "/Users/salmankhan/Desktop/anemoia-saas/nasa-hackathon";
+const ROOT = path.resolve(import.meta.dirname, "..");
 const AUDIO = `${ROOT}/media/audio-demo`;
 const OUT = `${ROOT}/media/dust-twins-demo-30s.mp4`;
 const LEAD = 0.2, TAIL = 0.35;
@@ -28,7 +28,7 @@ const ev = (fn, ...a) => page.evaluate(fn, ...a);
 let tStart;
 
 // ---- the cut ----
-await ev(() => { window.card('<h1>{mark}Dust Twins</h1><p>Team WYRD · NASA Space Apps Challenge 2026</p><p style="font-size:22px;margin-top:10px">Earth analogs for Mars</p>'); });
+await ev(() => { window.card('<h1>{mark}Dust Twins</h1><p>Team WYRD · BuilderSpace Challenge 2026</p><p style="font-size:22px;margin-top:10px">Earth analogs for Mars</p>'); });
 await page.waitForTimeout(700);
 tStart = Date.now();
 const offset = (tStart - t0) / 1000;
@@ -58,7 +58,7 @@ await at(start[4] - 0.3);
 await ev(() => {
   const s = document.querySelector('[data-guide="challenge"]');
   s.scrollIntoView({ block: "start" }); document.querySelector("main").scrollTop = 0; scrollTo(0, 0); s.parentElement.scrollTop -= 96;
-  window.lookAt(s, 560, -16); window.cap("An SI model argues against our own result", "Every figure it cites is checked against the data");
+  window.lookAt(s, 560, -16); window.cap("An AI model argues against our own result", "Every figure it cites is checked against the data");
 });
 await at(start[5] - 0.3);
 // 6. evidence: rover ground truth
@@ -86,6 +86,6 @@ execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-ss", offset.toFixed(3), "-
   "-filter_complex", `[0:v]fps=30,scale=1920:1080:flags=lanczos,fade=t=out:st=${(total - 0.4).toFixed(2)}:d=0.4[v];${delays};${mix}`,
   "-map", "[v]", "-map", "[a]", "-t", total.toFixed(2), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
   "-metadata", "title=Dust Twins: 30-second demo (Team WYRD)",
-  "-metadata", "comment=Screen recording of the Dust Twins app. Narration is SI-generated speech (ElevenLabs text-to-speech).",
+  "-metadata", "comment=Screen recording of the Dust Twins app. Narration is AI-generated speech (ElevenLabs text-to-speech).",
   "-movflags", "+faststart", OUT], { stdio: "inherit" });
 console.log(JSON.stringify({ out: OUT, seconds: +total.toFixed(2), shots: start.map((t) => +t.toFixed(2)) }));

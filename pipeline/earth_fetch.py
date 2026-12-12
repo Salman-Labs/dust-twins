@@ -1,7 +1,7 @@
 """Pull monthly MERRA-2 dust AOD (DUEXTTAU), 1999-2022, subsampled to 2.5 x 2 degrees.
 
 Source: NASA GES DISC, collection M2TMNXAER v5.12.4, via OPeNDAP. Needs an Earthdata login in ~/.netrc.
-Written with SI assistance (Claude).
+Written with AI assistance (Claude).
 """
 import sys
 from concurrent.futures import ThreadPoolExecutor

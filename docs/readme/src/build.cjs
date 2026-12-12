@@ -5,7 +5,7 @@
 //   app.png    the running app in a browser frame (needs the app on BASE)
 //   banner.png from banner.html
 // Run from a folder with puppeteer-core installed:  node build.cjs [app url, default http://localhost:3100]
-// Every figure is read from web/public/data. Written with SI assistance (Claude).
+// Every figure is read from web/public/data. Written with AI assistance (Claude).
 const fs = require("fs");
 const path = require("path");
 const puppeteer = require("puppeteer-core");

@@ -1,6 +1,6 @@
 """One continuous narration take for the 60-second local video, with the time each sentence starts.
 A single take sounds like someone presenting; sentence-by-sentence clips sound like a list.
-SI-generated speech (ElevenLabs). Reads ELEVENLABS_API_KEY from web/.env.local.
+AI-generated speech (ElevenLabs). Reads ELEVENLABS_API_KEY from web/.env.local.
 Run: .venv/bin/python pipeline/narrate_take.py [voice name]"""
 import base64
 import json

@@ -1,4 +1,4 @@
-"""Generate story-mode narration with ElevenLabs (SI-generated audio; acknowledged in README).
+"""Generate story-mode narration with ElevenLabs (AI-generated audio; acknowledged in README).
 Reads ELEVENLABS_API_KEY from web/.env.local. Run: .venv/bin/python pipeline/narrate.py [story|demo] [voice name]"""
 import json
 import sys

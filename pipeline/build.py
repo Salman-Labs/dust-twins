@@ -5,7 +5,7 @@ Inputs : data/raw/mars/dustscenario_MY*.nc  (Montabone et al. Mars dust climatol
 Outputs: web/public/data/*.json, *.png      (derived data, CC BY-SA 3.0)
 
 Run: .venv/bin/python pipeline/build.py
-Written with SI assistance (Claude). Method and parameters are described in README.md.
+Written with AI assistance (Claude). Method and parameters are described in README.md.
 """
 import glob
 import json
@@ -41,7 +41,7 @@ SITES = [
     dict(id="curiosity", name="Curiosity", place="Gale Crater", lat=-4.59, lon=137.44,
          years="2012-", cleaning="n/a", note="Nuclear powered; included for comparison."),
 ]
-# The four analog sites the challenge statement asks teams to look beyond: (lat0, lat1, lon0, lon1)
+# The four famous Mars analog sites checked against this method: (lat0, lat1, lon0, lon1)
 FAMOUS = {"Atacama": (-28, -17, -72, -66), "Iceland": (62, 67, -25, -13),
           "Hawaii": (18, 23, -161, -154), "Antarctica": (-90, -60, -180, 180)}
 

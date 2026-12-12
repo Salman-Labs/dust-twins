@@ -1,5 +1,5 @@
-"""Save real runs of the two SI features so the app can replay them when no key is available.
-Needs the dev server running (pnpm dev). Output is SI-generated text (Gemini), labelled as a saved run in the app.
+"""Save real runs of the two AI features so the app can replay them when no key is available.
+Needs the dev server running (pnpm dev). Output is AI-generated text (Gemini), labelled as a saved run in the app.
 Run: .venv/bin/python pipeline/si_examples.py"""
 import json
 import time
