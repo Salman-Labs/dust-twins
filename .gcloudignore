@@ -1,3 +1,4 @@
+# Root-level folders are anchored with a leading slash, so web/public/media still ships.
 .git
 .gitignore
 .claude
@@ -7,9 +8,9 @@
 **/.env*
 **/.vercel
 **/.DS_Store
-media
-video
-deck
-docs
-pipeline
-infra
+/media
+/video
+/deck
+/docs
+/pipeline
+/infra
