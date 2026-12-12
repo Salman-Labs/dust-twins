@@ -193,16 +193,14 @@ See "Rebuild the data from NASA sources" in the main README.
 | Gemini on Vertex AI | The three AI features inside the app |
 | Google AI Studio | Tested the agent's real prompts in the Playground on `gemini-3.5-flash-lite`, the model the app calls. Three tests: the plan step with its output schema (right site, limits and steps); the research step with the five tool declarations (it called `get_twins`, then asked for the detail of the only twin inside the allowed country, skipping three higher-ranked ones); and an unrelated goal (refused, `in_scope: false`). All passed and no prompt change was needed. Prompts, screenshots and notes: `docs/submission/ai-studio/` |
 | Google Stitch | Designed the "Plan a field-test campaign" panel from a written prompt, then refined it once (a louder "Changed its pick" card; an icon and a text label for each day). The built panel follows the exported design: layout, components, accent and status colours. The design's sample content is not used. Prompt, generated screen, export and pictures of the built panel: `docs/submission/stitch/` |
+| Google Antigravity | Reviewed the whole project before release: security, infrastructure and code optimisation |
 | Claude Code | Coding assistance: pipeline, web code, Terraform, the agent |
 
 ## 10. Team
 
-Team WYRD. Contributions are taken from the commit history of this repository.
-
-| Member | Contribution |
-|---|---|
-| Munsif Ali Misri | The BuilderSpace version: the campaign planner agent and its checks; the move to Google Cloud (Terraform, Cloud Run, Gemini on Vertex AI); the Google Stitch design and the Google AI Studio prompt tests; the README, event framing and demo video. |
-| Salman (GitHub: salmank81099) | The original app and data: the data pipeline and the web app; dust regimes and the storm-year detector; the *Ask* and *Argue* AI features; story mode and the visual design; the slides and the earlier videos. |
+- Munsif Ali Misri
+- Salman Khan
+- Mansoor Rehman
 
 ## 11. Data credits
 
