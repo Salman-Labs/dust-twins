@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/readme/banner.png" alt="Dust Twins: where on Earth does dust behave the way it does at a Mars landing site, and in which months? Beside the title, InSight's final selfie with its solar panels covered in dust." width="100%"></p>
+<p align="center"><img src="docs/readme/banner.png" alt="Dust Twins, BuilderSpace Challenge 2026, GDGoC IST, Islamabad: where on Earth does dust behave the way it does at a Mars landing site, and in which months? An AI agent plans the field test, on Gemini on Vertex AI and Google Cloud Run. Beside the title, InSight's final selfie with its solar panels covered in dust." width="100%"></p>
 
 **Project links**
 
