@@ -41,7 +41,7 @@ It is an agent, not a single model call. Each step is shown on screen as it happ
 
 <p align="center"><img src="docs/readme/agent.png" alt="Inside the agent, six steps. 1, Gemini makes a plan: reads the goal and writes its own steps. 2, Gemini looks things up: five tools, one of them live. 3, Gemini drafts a pick: site, months and a backup. 4, Gemini argues against itself: a second role with a fresh context. 5, Gemini keeps or changes its pick, and may look up more first. 6, code checks every number and sends the plan back, up to 2 rewrites. Tools it can call: Mars sites, Earth twins, one twin in full, method checks, live 7-day forecast." width="100%"></p>
 
-<details>
+<details open>
 <summary>The same diagram as text</summary>
 
 ```mermaid
