@@ -14,8 +14,8 @@ import { LIMITS, SCOPE, SITES, TOOLS, TWINS, allowedNumbers, checkFacts, found, 
 // ---------- guards ----------
 
 const hits = new Map<string, number[]>();
-// ponytail: in-memory limiter, so each serverless instance counts on its own. The real backstops are the
-// quota on the key and a Vercel firewall rule on /api/agent; move to a shared store if abuse shows up.
+// ponytail: in-memory limiter, so each Cloud Run instance counts on its own. The real backstops are the
+// Vertex AI quota on the project and the cap on Cloud Run instances; move to a shared store if abuse shows up.
 function limited(ip: string, max = 8, windowMs = 5 * 60_000) {
   const now = Date.now(), recent = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
   if (recent.length >= max) return true;   // refused calls are not counted, so waiting actually clears the limit
