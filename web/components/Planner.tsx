@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// The two SI features: "Challenge this twin" (an adversarial read of one result) and "Ask" (a planning
+// The two AI features: "Challenge this twin" (an adversarial read of one result) and "Ask" (a planning
 // question answered from the app's data). Both call /api/agent, fall back to a saved run when the shared
 // key is unavailable, and let a visitor use their own Gemini key (kept in this browser only).
 import { useEffect, useState } from "react";
@@ -12,14 +12,14 @@ export type AskResult = { text: string; checked?: number; steps: Step[]; action:
 type Saved = { challenge: Record<string, ChallengeResult>; ask: AskResult[] };
 
 const KEY = "dust-twins-gemini-key";
-const readKey = () => { try { return localStorage.getItem(KEY) ?? ""; } catch { return ""; } };
-const ERR: Record<string, string> = {
+export const readKey = () => { try { return localStorage.getItem(KEY) ?? ""; } catch { return ""; } };
+export const ERR: Record<string, string> = {
   quota: "The shared key has reached its limit for now",
   rate: "Too many requests from this connection; try again in a few minutes",
   nokey: "No shared key is configured on this copy of the app",
   badkey: "That key was not accepted",
 };
-const TOOL_WORDS: Record<string, string> = { list_sites: "Read the Mars sites", get_twins: "Read the twins", get_twin_detail: "Read one twin in full", get_checks: "Read the method checks", show: "Turned the globes" };
+export const TOOL_WORDS: Record<string, string> = { get_live_conditions: "Checked this week's dust and wind", list_sites: "Read the Mars sites", get_twins: "Read the twins", get_twin_detail: "Read one twin in full", get_checks: "Read the method checks", show: "Turned the globes" };
 
 async function call(body: unknown): Promise<{ ok: true; data: unknown } | { ok: false; error: string }> {
   const own = readKey();
@@ -53,7 +53,7 @@ let savedCache: Promise<Saved | null> | null = null;
 const loadSaved = () => (savedCache ??= fetch("/data/si_examples.json").then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
 /** Shown when the shared key fails: a plain explanation and a field for the visitor's own key. */
-function OwnKey({ error, onSaved }: { error: string; onSaved: () => void }) {
+export function OwnKey({ error, onSaved }: { error: string; onSaved: () => void }) {
   const [v, setV] = useState("");
   return (
     <div className="mt-3 rounded-lg bg-white/[0.05] p-3">
@@ -70,7 +70,7 @@ function OwnKey({ error, onSaved }: { error: string; onSaved: () => void }) {
   );
 }
 
-const Note = ({ children }: { children: React.ReactNode }) => <p className="mt-3 text-[11px] leading-4 text-mute">{children}</p>;
+export const Note = ({ children }: { children: React.ReactNode }) => <p className="mt-3 text-[11px] leading-4 text-mute">{children}</p>;
 
 export function Challenge({ site, rank, twinName }: { site: string; rank: number; twinName: string }) {
   const [res, setRes] = useState<ChallengeResult | null>(null);
@@ -108,7 +108,7 @@ export function Challenge({ site, rank, twinName }: { site: string; rank: number
           {res.reasons.length === 0 && <p className="text-[13px] text-dim">Every reason the model wrote cited a figure we could not trace, so none is shown</p>}
           {res.settle && <p className="mt-4 border-t border-line pt-3 text-[13px] leading-5"><span className="text-dim">To settle it</span><br />{res.settle}</p>}
           <Note>
-            {res.saved ? "Saved run, replayed. " : ""}Written by an SI model (Gemini) from this card&apos;s figures. Every number was checked against the data
+            {res.saved ? "Saved run, replayed. " : ""}Written by an AI model (Gemini) from this card&apos;s figures. Every number was checked against the data
             {res.removed > 0 ? `; ${res.removed} of ${res.written ?? res.removed + res.reasons.length} reasons were dropped for citing a figure that is not in it` : ""}
           </Note>
           {!res.saved && <button onClick={run} disabled={busy} className="mt-2 text-[12px] text-dim underline decoration-line underline-offset-4 hover:text-ink">{busy ? "Reading…" : "Ask again"}</button>}
@@ -120,9 +120,9 @@ export function Challenge({ site, rank, twinName }: { site: string; rank: number
 }
 
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden><path d="M3 8 H13 M9 4 L13 8 L9 12" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>;
-const Tick = () => <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="var(--ok)" strokeWidth="1.5" /></svg>;
+export const Tick = () => <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="var(--ok)" strokeWidth="1.5" /></svg>;
 
-const Spinner = () => <svg width="12" height="12" viewBox="0 0 16 16" className="spin" aria-hidden><circle cx="8" cy="8" r="6" fill="none" stroke="var(--line)" strokeWidth="1.5" /><path d="M8 2 A6 6 0 0 1 14 8" fill="none" stroke="var(--ink)" strokeWidth="1.5" /></svg>;
+export const Spinner = () => <svg width="12" height="12" viewBox="0 0 16 16" className="spin" aria-hidden><circle cx="8" cy="8" r="6" fill="none" stroke="var(--line)" strokeWidth="1.5" /><path d="M8 2 A6 6 0 0 1 14 8" fill="none" stroke="var(--ink)" strokeWidth="1.5" /></svg>;
 
 /** The agent's working, one row per lookup: what it did and what it found. */
 function Trace({ steps, now, tail }: { steps: Step[]; now?: string | null; tail?: React.ReactNode }) {
@@ -263,7 +263,7 @@ export function Ask({ onAction, showing }: { onAction: (a: NonNullable<AskResult
                 </li>} />
             </div>
           </details>
-          <Note>{res.saved ? "Saved run, replayed. " : ""}Written by an SI model (Gemini) from this app&apos;s data</Note>
+          <Note>{res.saved ? "Saved run, replayed. " : ""}Written by an AI model (Gemini) from this app&apos;s data</Note>
           <button onClick={again} className="row mt-3 h-9 rounded-lg bg-white/[0.07] px-3.5 text-[13px] font-medium hover:bg-white/[0.12]">Ask another</button>
         </div>
       )}

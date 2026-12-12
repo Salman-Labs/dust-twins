@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- README banner, rendered to docs/readme/banner.png by docs/readme/src/render.cjs. Same tokens and fonts as web/app/globals.css. -->
+<!-- README banner, rendered to docs/readme/banner.png by docs/readme/src/build.cjs. Same tokens and fonts as web/app/globals.css. -->
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@87.5,400;87.5,500&family=Schibsted+Grotesk:wght@400;500;600&display=block">
 <style>
@@ -14,6 +14,9 @@
   h1 { margin:18px 0 0; font-size:84px; line-height:.95; font-weight:600; letter-spacing:-.03em; }
   p { margin:20px 0 0; font-size:24px; line-height:1.35; color:var(--dim); max-width:560px; }
   p b { color:var(--ink); font-weight:500; }
+  .chips { display:flex; gap:10px; margin-top:26px; }
+  .chip { font-family:"Martian Mono",monospace; font-stretch:87.5%; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); border:1px solid rgba(239,233,223,.22); border-radius:999px; padding:8px 14px; white-space:nowrap; }
+  .chip.on { color:var(--bg); background:var(--dust); border-color:var(--dust); }
   .credit { position:absolute; right:24px; bottom:18px; font-size:12px; color:var(--mute); }
 </style></head>
 <body><div class="frame">
@@ -25,10 +28,11 @@
         <circle cx="37" cy="32" r="15" fill="none" stroke="#8db8cc" stroke-width="5"/>
         <circle cx="32" cy="20.5" r="3.2" fill="#e6c07a"/>
       </svg>
-      <span class="eyebrow">NASA Space Apps 2026 · Earth analogs for Mars</span>
+      <span class="eyebrow">BuilderSpace Challenge 2026 · GDGoC IST · Islamabad</span>
     </div>
     <h1>Dust Twins</h1>
     <p>Where on Earth does dust behave the way it does at a Mars landing site, <b>and in which months?</b></p>
+    <div class="chips"><span class="chip on">AI agent plans the field test</span><span class="chip">Gemini on Vertex AI</span><span class="chip">Google Cloud Run</span></div>
   </div>
   <div class="credit">InSight's final selfie, April 2022 · NASA/JPL-Caltech</div>
 </div></body></html>
