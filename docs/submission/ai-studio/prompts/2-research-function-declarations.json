@@ -1,0 +1,102 @@
+[
+  {
+    "name": "list_sites",
+    "description": "The five Mars landing sites with their dust fingerprint and dust regime."
+  },
+  {
+    "name": "get_twins",
+    "description": "The ten best Earth twins of a Mars site, ranked, with country, score, test months, winds and regime match.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "site"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "enum": [
+            "curiosity",
+            "insight",
+            "opportunity",
+            "perseverance",
+            "spirit"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "get_twin_detail",
+    "description": "Everything known about one twin: match by part, month-by-month pattern match, how many years each month strayed from normal.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "site",
+        "rank"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "enum": [
+            "curiosity",
+            "insight",
+            "opportunity",
+            "perseverance",
+            "spirit"
+          ]
+        },
+        "rank": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_checks",
+    "description": "Method checks for a site: shuffled baseline, split years, rover ground truth, regimes, storm-year detector. Use it to state how far a result can be trusted.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "site"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "enum": [
+            "curiosity",
+            "insight",
+            "opportunity",
+            "perseverance",
+            "spirit"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "get_live_conditions",
+    "description": "The 7-day weather and dust forecast at one Earth twin (wind, gusts, rain, dust near the ground), and whether this month is one of its recommended test months.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "site",
+        "rank"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "enum": [
+            "curiosity",
+            "insight",
+            "opportunity",
+            "perseverance",
+            "spirit"
+          ]
+        },
+        "rank": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+]

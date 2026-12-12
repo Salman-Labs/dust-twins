@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "required": [
+    "in_scope",
+    "site",
+    "understanding",
+    "constraints",
+    "allowed_countries",
+    "steps"
+  ],
+  "properties": {
+    "in_scope": {
+      "type": "boolean"
+    },
+    "site": {
+      "type": "string",
+      "enum": [
+        "curiosity",
+        "insight",
+        "opportunity",
+        "perseverance",
+        "spirit",
+        "none"
+      ]
+    },
+    "understanding": {
+      "type": "string"
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_countries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

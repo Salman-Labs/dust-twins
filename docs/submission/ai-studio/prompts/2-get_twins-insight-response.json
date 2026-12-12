@@ -1,0 +1,164 @@
+{
+  "result": [
+    {
+      "rank": 1,
+      "place": "Bechar, Algeria",
+      "country": "Algeria",
+      "match_score": 0.888,
+      "test_months": [
+        "May",
+        "Jun",
+        "Jul",
+        "Aug"
+      ],
+      "winds": "moderate",
+      "same_dust_regime_as_site": true,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    },
+    {
+      "rank": 2,
+      "place": "Yendi, Northern, Ghana",
+      "country": "Ghana",
+      "match_score": 0.887,
+      "test_months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr"
+      ],
+      "winds": "calm",
+      "same_dust_regime_as_site": true,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    },
+    {
+      "rank": 3,
+      "place": "Dakhla, Oued Ed-Dahab-Lagouira, Western Sahara",
+      "country": "Western Sahara",
+      "match_score": 0.882,
+      "test_months": [
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep"
+      ],
+      "winds": "gusty",
+      "same_dust_regime_as_site": false,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    },
+    {
+      "rank": 4,
+      "place": "Khairpur, Sindh, Pakistan",
+      "country": "Pakistan",
+      "match_score": 0.882,
+      "test_months": [
+        "Apr",
+        "May",
+        "Jun",
+        "Jul"
+      ],
+      "winds": "calm",
+      "same_dust_regime_as_site": false,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": true
+    },
+    {
+      "rank": 5,
+      "place": "Ghat, Sha`biyat Ghat, Libya",
+      "country": "Libya",
+      "match_score": 0.868,
+      "test_months": [
+        "Apr",
+        "May",
+        "Jun",
+        "Jul"
+      ],
+      "winds": "gusty",
+      "same_dust_regime_as_site": false,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    },
+    {
+      "rank": 6,
+      "place": "Yei, Central Equatoria, South Sudan",
+      "country": "South Sudan",
+      "match_score": 0.847,
+      "test_months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr"
+      ],
+      "winds": "calm",
+      "same_dust_regime_as_site": true,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    },
+    {
+      "rank": 7,
+      "place": "Kadzhi-Say, Ysyk-Koel, Kyrgyzstan",
+      "country": "Kyrgyzstan",
+      "match_score": 0.843,
+      "test_months": [
+        "Mar",
+        "Apr",
+        "May",
+        "Jun"
+      ],
+      "winds": "calm",
+      "same_dust_regime_as_site": false,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    },
+    {
+      "rank": 8,
+      "place": "Tahir, Agri, T\u00fcrkiye",
+      "country": "T\u00fcrkiye",
+      "match_score": 0.841,
+      "test_months": [
+        "Mar",
+        "Apr",
+        "May",
+        "Jun"
+      ],
+      "winds": "calm",
+      "same_dust_regime_as_site": true,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    },
+    {
+      "rank": 9,
+      "place": "Kindia, Guinea",
+      "country": "Guinea",
+      "match_score": 0.825,
+      "test_months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr"
+      ],
+      "winds": "calm",
+      "same_dust_regime_as_site": false,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    },
+    {
+      "rank": 10,
+      "place": "Govindapuram,Chilakaluripet,Guntur, Andhra Pradesh, India",
+      "country": "India",
+      "match_score": 0.821,
+      "test_months": [
+        "Apr",
+        "May",
+        "Jun",
+        "Jul"
+      ],
+      "winds": "moderate",
+      "same_dust_regime_as_site": false,
+      "beats_shuffled_baseline": true,
+      "inside_allowed_countries": false
+    }
+  ]
+}
