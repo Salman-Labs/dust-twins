@@ -155,10 +155,12 @@ Two further analyses run on the same data:
 
 ## Architecture and technology
 
+<p align="center"><img src="docs/readme/agent-architecture.png" alt="Inside the AI agent, as an architecture diagram. On the left, the agent workflow on Cloud Run: the team's goal goes into six steps in order, Plan, Research, Draft, Sceptic, Revise and Write, then a code check that uses no model. If the check fails the plan goes back to Write, at most twice; if it passes, the field-test plan is shown on the globes. Every step calls Gemini on Vertex AI, signed in with a service account. Research and Revise can make function calls, which the server runs: list_sites, get_twins, get_twin_detail and get_checks read the pipeline output shipped with the app, and get_live_conditions reads the Open-Meteo forecast, sending only coordinates. The code check enforces that every figure was looked up, that the pick is a real twin inside the travel limit, and that anything still untraced after two rewrites is flagged." width="100%"></p>
+
 <p align="center"><img src="docs/readme/cloud.png" alt="On Google Cloud. The browser calls Cloud Run, the agent server, which scales from 0 to 3 instances in asia-south1. Cloud Run calls Vertex AI (Gemini, gemini-3.5-flash-lite, function calling) and, outside Google Cloud, the Open-Meteo live forecast for wind, rain and CAMS dust, sending coordinates only. Build, release and security: Cloud Build builds the container, Artifact Registry stores each release, Cloud Storage holds the Terraform state, and service accounts mean no API key is stored. Terraform: the whole setup is code, and one command rebuilds it." width="100%"></p>
 
-<details open>
-<summary>Architecture diagrams: the AI workflow and the cloud setup</summary>
+<details>
+<summary>The same two diagrams as text</summary>
 
 **The AI agent: workflow and function calls.** The left column is the agent's six steps. Every step calls Gemini. Two of them, Research and Revise, let Gemini ask for function calls, which the server runs against the app's own data and a live forecast. The last check is plain code, not a model.
 

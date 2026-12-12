@@ -6,6 +6,7 @@
 //   banner.png from banner.html
 //   agent.png  the six steps of the campaign agent, from agent.html
 //   cloud.png  the Google Cloud setup, from cloud.html
+//   agent-architecture.png  the agent workflow, the model and the function calls, from agent-architecture.html
 // Run from a folder with puppeteer-core installed:  node build.cjs [app url, default http://localhost:3100]
 // Every figure is read from web/public/data. Written with AI assistance (Claude).
 const fs = require("fs");
@@ -163,7 +164,7 @@ const appFrame = () => HEAD + `<div style="padding:36px 56px 40px">
   await a.screenshot({ path: path.join(HERE, "app-shot.png") });
   await a.screenshot({ path: path.join(HERE, "globes-crop.png"), clip: { x: 300, y: 222, width: 760, height: 376 } });   // the two globes and their arc
   await a.close();
-  for (const name of ["banner", "agent", "cloud", "found", "data", "how", "app"]) {
+  for (const name of ["banner", "agent", "cloud", "agent-architecture", "found", "data", "how", "app"]) {
     const p = await b.newPage();
     await p.setViewport({ width: 1280, height: 400, deviceScaleFactor: 2 });
     await p.goto("file://" + path.join(HERE, name + ".html"), { waitUntil: "networkidle0" });
