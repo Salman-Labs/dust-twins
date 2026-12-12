@@ -1,13 +1,14 @@
-// Records the 60-second video for local judging: the real app, driven by this script, under one
+// Records the 60-second walkthrough video: the real app, driven by this script, under one
 // continuous narration take whose sentence timings (media/audio-local/local.json) set the cuts.
 // Run from a folder with playwright installed:  node demo60.mjs [base url]
-// Written with SI assistance (Claude). Narration is SI-generated speech (ElevenLabs).
+// Written with AI assistance (Claude). Narration is AI-generated speech (ElevenLabs).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
 import { openStage } from "./stage.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:3100";
-const ROOT = "/Users/salmankhan/Desktop/anemoia-saas/nasa-hackathon";
+const ROOT = path.resolve(import.meta.dirname, "..");
 const take = JSON.parse(fs.readFileSync(`${ROOT}/media/audio-local/local.json`, "utf8"));
 const OUT = `${ROOT}/media/dust-twins-local-60s.mp4`;
 const LEAD = 0.3, S = take.starts.map((t) => t + LEAD), total = LEAD + take.duration + 1.8;
@@ -24,7 +25,7 @@ await ev(() => {
   // the scene column at rest is 600 x 720 starting at x = 300 (the page is 1280 wide: 300 | 600 | 380)
   w.globes = (solo = true) => { document.body.classList.toggle("v-solo", solo); const wd = 520, h = wd * 9 / 16; w.look(300 + (600 - wd) / 2, 720 * 0.455 - h / 2, wd, h); };
   w.section = (id, width = 560, dy = -18) => { document.body.classList.remove("v-solo"); const s = document.querySelector(`[data-guide="${id}"]`); s.scrollIntoView({ block: "start" }); document.querySelector("main").scrollTop = 0; scrollTo(0, 0); s.parentElement.scrollTop -= 96; w.lookAt(s, width, dy); };
-  w.card('<h1>{mark}Dust Twins</h1><p>Team WYRD · NASA Space Apps Challenge 2026</p><p style="font-size:22px;margin-top:10px">Earth analogs for Mars</p>');
+  w.card('<h1>{mark}Dust Twins</h1><p>Team WYRD · BuilderSpace Challenge 2026</p><p style="font-size:22px;margin-top:10px">Earth analogs for Mars</p>');
 });
 await page.waitForTimeout(700);
 tStart = Date.now();
@@ -65,12 +66,12 @@ await ev(() => {
   window.byText("button", "Match score")?.click();
   document.body.classList.remove("v-solo");
   const s = window.byText("h3", "Ask a planning question").closest("section"); s.parentElement.scrollTop = 0;
-  window.lookAt(s, 560, -8); window.cap("Ask a planning question", "An SI agent looks it up in the data and turns the globes");
+  window.lookAt(s, 560, -8); window.cap("Ask a planning question", "An AI agent looks it up in the data and turns the globes");
   window.byText("button", "I am testing a solar panel")?.click();
 });
 await at(S[8] - CUT);
 // 9. "Then a model argues against our own result, with every number checked."
-await ev(() => { window.section("challenge", 560, -16); window.cap("An SI model argues against our own result", "Every figure it cites is checked against the data"); });
+await ev(() => { window.section("challenge", 560, -16); window.cap("An AI model argues against our own result", "Every figure it cites is checked against the data"); });
 await at(S[9] - CUT);
 // 10. "It found all three global Mars storms unprompted, and it matches the rovers' own readings."
 await ev(() => { const m = document.querySelector("main"); m.style.transition = "none"; window.look(0, 0, 0, 0); void m.offsetWidth; m.style.transition = ""; window.byText("button", "Evidence")?.click(); });
@@ -90,6 +91,6 @@ execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-ss", offset.toFixed(3), "-
   "-filter_complex", `[0:v]fps=30,scale=1920:1080:flags=lanczos,fade=t=out:st=${(total - 0.4).toFixed(2)}:d=0.4[v];[1:a]adelay=${Math.round(LEAD * 1000)}:all=1[a]`,
   "-map", "[v]", "-map", "[a]", "-t", total.toFixed(2), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
   "-metadata", "title=Dust Twins: 60-second demo (Team WYRD)",
-  "-metadata", "comment=Screen recording of the Dust Twins app. Narration is SI-generated speech (ElevenLabs text-to-speech).",
+  "-metadata", "comment=Screen recording of the Dust Twins app. Narration is AI-generated speech (ElevenLabs text-to-speech).",
   "-movflags", "+faststart", OUT], { stdio: "inherit" });
 console.log(JSON.stringify({ out: OUT, seconds: +total.toFixed(2), cuts: S.map((t) => +t.toFixed(2)) }));

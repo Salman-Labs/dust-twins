@@ -241,14 +241,14 @@ function Check({ ok, level, title, children }: { ok?: boolean; level?: Level; ti
 
 const andList = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
-/** Where the original NASA challenge's famous analog sites land under this method (pipeline/famous_check.py). */
+/** Where the famous Mars analog sites land under this method (pipeline/famous_check.py). */
 function FamousCheck({ sites, site, N }: { sites: FamousSite[]; site: Site; N: (p: { children: React.ReactNode }) => React.ReactElement }) {
   const hit = sites.filter((f) => f.above_baseline[site.id] > 0);
   const below = sites.filter((f) => f.scored > 0 && !(f.above_baseline[site.id] > 0));
   const unscored = sites.filter((f) => f.scored === 0);
   return (
     <Check ok={hit.length === 0} title="Famous analog sites">
-      The original NASA Space Apps challenge asked teams to look beyond {andList(sites.map((f) => f.name))}. <N>{hit.length} of {sites.length}</N> keep {site.place}&apos;s dust year here.
+      The famous Mars analog sites are {andList(sites.map((f) => f.name))}. <N>{hit.length} of {sites.length}</N> keep {site.place}&apos;s dust year here.
       {below.map((f) => <span key={f.name}> {f.name}&apos;s <N>{f.scored}</N> scored cells all fall below the scrambled-seasons line.</span>)}
       {unscored.length > 0 && <> {andList(unscored.map((f) => f.name))} have too little dust in the air, or are mostly ocean or ice at this grid size, to be scored at all.</>}
       {hit.length > 0 && <> {andList(hit.map((f) => f.name))} {hit.length === 1 ? "clears" : "clear"} the line.</>}

@@ -5,7 +5,7 @@ Reads only files build.py already publishes, so it runs without the raw NASA dow
   score_<site>.png   has alpha = 0 at or below the scrambled-seasons line (null_p99), and alpha > 0 above it.
 Alpha is stored as an integer, so a cell within about 0.1% of the plotted range above the line also reads as 0.
 The counts are checked against evidence.json before anything is written.
-Written with SI assistance (Claude).
+Written with AI assistance (Claude).
 """
 import ast
 import json

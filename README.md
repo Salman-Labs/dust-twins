@@ -5,12 +5,9 @@
 - **Live app (Google Cloud Run):** [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app)
 - **AI agent:** open the live app and find *Plan a field-test campaign* at the top of the right-hand panel. [How it works](#the-campaign-agent)
 - **Story mode (guided 30-second walkthrough):** [open](https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1)
-- **Original Space Apps deployment:** [dust-twins-wyrd.vercel.app](https://dust-twins-wyrd.vercel.app)
-- **Demo video of the Space Apps version (52 s):** [watch](https://dust-twins-wyrd.vercel.app/media/dust-twins-local-60s.mp4)
-- **30-second video of the Space Apps version:** [watch](https://dust-twins-wyrd.vercel.app/media/dust-twins-demo-30s.mp4)
-- **Slides (7):** [view in browser](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdust-twins-wyrd.vercel.app%2Fmedia%2Fdust-twins-deck.pptx) · [download .pptx](https://dust-twins-wyrd.vercel.app/media/dust-twins-deck.pptx)
-
-This project began at the NASA Space Apps Challenge 2026 in Islamabad, and this version extends it for the BuilderSpace Challenge 2026.
+- **Walkthrough video (52 s):** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-local-60s.mp4)
+- **30-second video:** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-demo-30s.mp4)
+- **Slides (7):** [view in browser](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdust-twins-mesh7rpqeq-el.a.run.app%2Fmedia%2Fdust-twins-deck.pptx) · [download .pptx](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-deck.pptx)
 
 BuilderSpace Challenge 2026 · Google Developer Groups on Campus, Institute of Space Technology (GDGoC IST) with Google Developer Group Islamabad · Islamabad
 
@@ -92,7 +89,7 @@ All ten top twins beat the shuffled-seasons baseline at every site. Perseverance
 
 **InSight in detail.** Its top twins are Bechar (Algeria), Yendi (Ghana), Dakhla (Western Sahara), Khairpur (Sindh, Pakistan) and Ghat (Libya). Best score 0.89; the best 1% of shuffled-season matches score 0.73.
 
-- None of the ten is one of the famous analog sites the original NASA Space Apps challenge asked teams to look beyond. Those sites do not keep a Mars dust year under this method: Atacama's 3 scored cells fall below the scrambled-seasons line for all five Mars sites, and Iceland, Hawaii and Antarctica have too little dust in the air, or are mostly ocean or ice at this grid size, to be scored at all (`pipeline/famous_check.py`).
+- None of the ten is one of the famous Mars analog sites (Atacama, Iceland, Hawaii, Antarctica). Those sites do not keep a Mars dust year under this method: Atacama's 3 scored cells fall below the scrambled-seasons line for all five Mars sites, and Iceland, Hawaii and Antarctica have too little dust in the air, or are mostly ocean or ice at this grid size, to be scored at all (`pipeline/famous_check.py`).
 - Southern Pakistan is the top twin for Opportunity (Vihari, Punjab) and Spirit (Diplo, Sindh), with candidate test months around March to July. Neither falls in the same dust regime as its Mars site, so treat them as matches on timing more than on character.
 - Spirit (Gusev crater) and Perseverance (Jezero crater) share 7 of their 10 twins. Their dust years look alike in the orbital record, so at this resolution the method does not tell those two sites apart.
 
