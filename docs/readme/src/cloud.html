@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- On Google Cloud. One of the two architecture cards in the README; the demo video shows the same two cards.
+     Rendered to ../cloud.png by build.cjs. Written with AI assistance (Claude). -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@87.5,400;87.5,500&family=Schibsted+Grotesk:wght@400;500;600&display=block">
+<style>
+:root{--font-sans:"Schibsted Grotesk";--font-mono:"Martian Mono"}
+html,body{background:none} body{margin:0;width:1280px;position:relative} body>div.card{background:#0b0a09;border-radius:24px;overflow:hidden}
+.vc{position:absolute;inset:0;background:#0b0a09;color:#efe9df;font-family:var(--font-sans),sans-serif;padding:34px 50px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;opacity:0;transition:opacity 450ms ease-out}
+.vc.on{opacity:1}
+.vc .eb{font-family:var(--font-mono),monospace;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:#e6c07a}
+.vc h2{font-size:50px;font-weight:600;margin:6px 0 22px;letter-spacing:-0.01em;line-height:1.05}
+.vc .box{border:2px solid #3a342c;border-radius:16px;padding:14px 20px;background:#14120f;transition:all 450ms ease-out;opacity:.5;box-sizing:border-box}
+.vc .box b{display:block;font-size:27px;font-weight:600;line-height:1.15}
+.vc .box span{display:block;font-size:20px;color:#a8a196;margin-top:6px;line-height:1.3}
+.vc .box.lit{opacity:1}
+.vc .box.hl{border-color:#e6c07a;background:#241d12;opacity:1;box-shadow:0 0 36px rgba(230,192,122,.25)}
+.vc .tag{display:inline-block;font-family:var(--font-mono),monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.vc .tag.g{color:#d9694a}
+.vc .tag.c{color:#8db8cc}
+.vc .tag.x{color:#7a746a}
+.vc .arrow{font-size:32px;color:#a8a196;display:flex;align-items:center;justify-content:center}
+.vc .grid3{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr;gap:16px 10px}
+.vc .tools{margin-top:22px;display:flex;align-items:center;gap:10px;font-size:19px;color:#a8a196;white-space:nowrap}
+.vc .chip{border:1px solid #3a342c;border-radius:999px;padding:7px 14px;color:#efe9df;font-size:18px;transition:all 450ms ease-out}
+.vc .chip.live{border-color:#e6c07a;color:#e6c07a}
+.vc .row{display:flex;align-items:center;gap:14px}
+.vc .col{display:flex;flex-direction:column;gap:14px;flex:1}
+.vc .sub{margin:16px 0 8px;font-family:var(--font-mono),monospace;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#7a746a}
+.vc .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.vc .bar{margin-top:14px;text-align:center}
+.vc .bar b,.vc .bar span{display:inline;margin:0}
+.vc .bar span{margin-left:14px}
+.vc{position:static;opacity:1;display:block;padding:44px 50px 48px}
+.vc .box{opacity:1}
+.vc .eb{font-stretch:87.5%} .vc .tag,.vc .sub{font-stretch:87.5%}
+</style></head><body><div class="card">
+<div class="vc" id="vc-b">
+<div class="eb">Architecture</div><h2>On Google Cloud</h2>
+<div class="row">
+<div class="box" id="a-br" style="width:200px"><i class="tag x" style="font-style:normal">You</i><b>Browser</b><span>The app you see</span></div><div class="arrow">→</div>
+<div id="a-cr-wrap" style="width:400px"><div class="box" id="a-cr"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Cloud Run</b><span>Agent server · scales 0 to 3 · asia&#8209;south1</span></div></div><div class="arrow">→</div>
+<div class="col"><div class="box" id="a-ge"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Vertex AI</b><span>Gemini · gemini-3.5-flash-lite · function calling</span></div>
+<div class="box" id="a-om"><i class="tag x" style="font-style:normal">Outside</i><b>Open-Meteo live forecast</b><span>Wind, rain, CAMS dust · coordinates only</span></div></div>
+</div>
+<div class="sub">Build, release and security</div>
+<div class="grid4">
+<div class="box" id="a-cb"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Cloud Build</b><span>Builds the container</span></div>
+<div class="box" id="a-ar"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Artifact Registry</b><span>Stores each release</span></div>
+<div class="box" id="a-gcs"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Cloud Storage</b><span>Terraform state</span></div>
+<div class="box" id="a-sa"><i class="tag c" style="font-style:normal">Google Cloud</i><b>Service accounts</b><span>No API key stored</span></div>
+</div>
+<div class="box bar" id="a-tf"><b>Terraform</b><span>The whole setup is code · one command rebuilds it</span></div>
+</div>
+</div></body></html>

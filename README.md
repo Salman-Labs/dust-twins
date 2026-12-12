@@ -34,6 +34,11 @@ Dust on its solar panels ended NASA's InSight lander in 2022, and a planet-wide 
 
 It is an agent, not a single model call. Each step is shown on screen as it happens.
 
+<p align="center"><img src="docs/readme/agent.png" alt="Inside the agent, six steps. 1, Gemini makes a plan: reads the goal and writes its own steps. 2, Gemini looks things up: five tools, one of them live. 3, Gemini drafts a pick: site, months and a backup. 4, Gemini argues against itself: a second role with a fresh context. 5, Gemini keeps or changes its pick, and may look up more first. 6, code checks every number and sends the plan back, up to 2 rewrites. Tools it can call: Mars sites, Earth twins, one twin in full, method checks, live 7-day forecast." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
+
 ```mermaid
 flowchart LR
   G(["Team's goal"]) --> P["Makes a plan"]
@@ -48,6 +53,8 @@ flowchart LR
   R -.->|"tools"| T[("App data and live forecast")]
   V -.->|"tools"| T
 ```
+
+</details>
 
 | Step | What the agent does |
 | --- | --- |
@@ -147,6 +154,11 @@ Two further analyses run on the same data:
 
 ## Architecture and technology
 
+<p align="center"><img src="docs/readme/cloud.png" alt="On Google Cloud. The browser calls Cloud Run, the agent server, which scales from 0 to 3 instances in asia-south1. Cloud Run calls Vertex AI (Gemini, gemini-3.5-flash-lite, function calling) and, outside Google Cloud, the Open-Meteo live forecast for wind, rain and CAMS dust, sending coordinates only. Build, release and security: Cloud Build builds the container, Artifact Registry stores each release, Cloud Storage holds the Terraform state, and service accounts mean no API key is stored. Terraform: the whole setup is code, and one command rebuilds it." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
+
 ```mermaid
 flowchart TB
   B["Browser: Next.js and React app with two three.js globes"] -->|"POST /api/agent, answer streamed line by line"| S
@@ -162,6 +174,8 @@ flowchart TB
   TF["Terraform"] -.->|"creates"| S
   TF -.->|"creates"| AR
 ```
+
+</details>
 
 | Layer | Technology |
 | --- | --- |
