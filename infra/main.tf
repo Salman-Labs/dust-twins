@@ -71,7 +71,7 @@ resource "google_cloud_run_v2_service" "web" {
 
   template {
     service_account = google_service_account.run.email
-    timeout         = "120s"
+    timeout         = "300s"
 
     scaling {
       min_instance_count = 0

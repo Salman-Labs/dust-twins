@@ -9,6 +9,7 @@ import Story from "./Story";
 import Guide, { pointAt } from "./Guide";
 import Hook from "./Hook";
 import { Ask, Challenge } from "./Planner";
+import { Campaign } from "./Campaign";
 import type { Marker } from "./Scene";
 import { type Evidence, type FamousSite, type Regime, type Site, type Twin, type TwinFile, MONTHS, fmtLatLon, lsRange, marsSeason } from "@/lib/types";
 
@@ -391,6 +392,11 @@ export default function App() {
 
   if (err) return <main className="flex h-dvh items-center justify-center p-8 text-dim">{err}</main>;
 
+  const turnGlobes = (a: { site: string; rank?: number; month?: number }) => {
+    const rank = Math.max(0, (a.rank ?? 1) - 1);
+    if (a.month && a.month >= 1 && a.month <= 12) setMonth(a.month - 1);
+    if (a.site === siteId) setTi(rank); else { pending.current = rank; setSiteId(a.site); }
+  };
   const actions = (
     <div className="flex gap-2">
       <button onClick={() => { setAuto(false); setStory(0); }} className="row flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-ink px-3.5 text-[13px] font-medium text-bg hover:bg-white max-md:px-2.5"><PlayIcon /><span className="max-md:hidden">Play the story</span><span className="md:hidden">Story</span></button>
@@ -493,12 +499,11 @@ export default function App() {
             </button>
           )}
         </div>
+        <Section title="Plan a field-test campaign" aside={<span className="text-[11px] text-mute">AI agent · Gemini</span>}>
+          <Campaign onAction={turnGlobes} />
+        </Section>
         <Section title="Ask a planning question" aside={<span className="text-[11px] text-mute">AI · Gemini</span>}>
-          <Ask showing={twin && site ? `${twin.near}, ${twin.country} for ${site.name} · ${monthRange(twin.test_months)}` : null} onAction={(a) => {
-            const rank = Math.max(0, (a.rank ?? 1) - 1);
-            if (a.month && a.month >= 1 && a.month <= 12) setMonth(a.month - 1);
-            if (a.site === siteId) setTi(rank); else { pending.current = rank; setSiteId(a.site); }
-          }} />
+          <Ask showing={twin && site ? `${twin.near}, ${twin.country} for ${site.name} · ${monthRange(twin.test_months)}` : null} onAction={turnGlobes} />
         </Section>
         <Section title={site ? `Earth twins of ${site.place}` : "Earth twins"} guide="twins">
           <div className="-mx-3 mb-3 md:hidden"><SiteList sites={sites} siteId={siteId} setSiteId={setSiteId} /></div>
