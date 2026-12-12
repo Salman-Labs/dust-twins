@@ -3,7 +3,7 @@
 **Project links**
 
 - **Live app (Google Cloud Run):** [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app)
-- **Demo video (2 min 45 s):** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-demo.mp4)
+- **Demo video (2 min 45 s):** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4)
 - **Technical documentation:** [docs/TECHNICAL.md](docs/TECHNICAL.md) · [Submission checklist](#submission) · [Team](#team)
 - **AI agent:** open the live app and find *Plan a field-test campaign* at the top of the right-hand panel. [How it works](#the-campaign-agent)
 - **Story mode (guided 30-second walkthrough):** [open](https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1)
@@ -289,7 +289,7 @@ What the BuilderSpace Challenge 2026 asks for, and where each item is.
 | 2 | Source code | This repository, branch `main` |
 | 3 | Google Stitch design | [`docs/submission/stitch/`](docs/submission/stitch/): the prompt, the generated screen, the exported design, and pictures of the built panel |
 | 4 | Google AI Studio use | [`docs/submission/ai-studio/`](docs/submission/ai-studio/): the prompts tested, six screenshots and the results |
-| 5 | Demo video (2 min 45 s) | [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-demo.mp4) |
+| 5 | Demo video (2 min 45 s) | [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4) |
 | 6 | Technical documentation | [docs/TECHNICAL.md](docs/TECHNICAL.md): overview, technology stack, architecture, setup. This README covers the same ground in [Architecture and technology](#architecture-and-technology) and [Run it](#run-it) |
 | 7 | Team and contributions | [Team](#team) |
 
