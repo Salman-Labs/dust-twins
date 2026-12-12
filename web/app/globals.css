@@ -13,6 +13,20 @@
   --dust: #e6c07a;
   --ok: #9fc48d;
   --warn: #e6c07a;
+  /* campaign panel only (from the Stitch design): an accent for actions and status colours for go / caution / no-go */
+  --accent: #e5733b;
+  --accent-hover: #ee8450;
+  --accent-soft: rgba(229, 115, 59, 0.12);
+  --accent-border: rgba(229, 115, 59, 0.34);
+  --go: #34b887;
+  --go-soft: rgba(52, 184, 135, 0.11);
+  --go-border: rgba(52, 184, 135, 0.28);
+  --caution: #e09f3e;
+  --caution-soft: rgba(224, 159, 62, 0.12);
+  --caution-border: rgba(224, 159, 62, 0.3);
+  --nogo: #d95b5b;
+  --nogo-soft: rgba(217, 91, 91, 0.12);
+  --nogo-border: rgba(217, 91, 91, 0.3);
 }
 
 @theme inline {
@@ -27,6 +41,19 @@
   --color-dust: var(--dust);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-go: var(--go);
+  --color-go-soft: var(--go-soft);
+  --color-go-border: var(--go-border);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-caution-border: var(--caution-border);
+  --color-nogo: var(--nogo);
+  --color-nogo-soft: var(--nogo-soft);
+  --color-nogo-border: var(--nogo-border);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
@@ -75,6 +102,12 @@ section[data-guide] { transition: background-color 500ms ease-out, box-shadow 50
   .spin, .trace-row, .trace-row::after, .trace-found, .dots i { animation: none; }
   .trace-mark path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* campaign panel: the working step pulses; the pick-changed card is the loudest thing in the trace */
+@keyframes pulsering { 0% { box-shadow: 0 0 0 0 rgba(229, 115, 59, 0.45); } 70% { box-shadow: 0 0 0 6px rgba(229, 115, 59, 0); } 100% { box-shadow: 0 0 0 0 rgba(229, 115, 59, 0); } }
+.camp-pulse { animation: pulsering 1.6s infinite; }
+.camp-decision { background: linear-gradient(135deg, rgba(229, 115, 59, 0.22), rgba(229, 115, 59, 0.08)); box-shadow: 0 0 0 1px rgba(229, 115, 59, 0.14), 0 8px 20px -8px rgba(229, 115, 59, 0.32); }
+@media (prefers-reduced-motion: reduce) { .camp-pulse { animation: none; } }
 
 /* jumps land below the pinned sidebar header */
 section[data-guide] { scroll-margin-top: 120px; }

@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dust Twins — Plan a field-test campaign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-panel: #0a0b0e;
+      --bg-surface: #111318;
+      --bg-surface-elevated: #171a21;
+      --bg-surface-inset: #0d0f13;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #eef0f4;
+      --text-secondary: #9aa2b1;
+      --text-muted: #666f80;
+      --accent: #e5733b;
+      --accent-hover: #ee8450;
+      --accent-soft: rgba(229, 115, 59, 0.12);
+      --accent-border: rgba(229, 115, 59, 0.34);
+      --go: #34b887;
+      --go-soft: rgba(52, 184, 135, 0.11);
+      --go-border: rgba(52, 184, 135, 0.28);
+      --caution: #e09f3e;
+      --caution-soft: rgba(224, 159, 62, 0.12);
+      --caution-border: rgba(224, 159, 62, 0.3);
+      --nogo: #d95b5b;
+      --nogo-soft: rgba(217, 91, 91, 0.12);
+      --nogo-border: rgba(217, 91, 91, 0.3);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (max-width: 420px) {
+      .panel {
+        border-left: none;
+        border-right: none;
+        padding: 16px 14px 16px;
+      }
+    }
+
+    /* 1. Header */
+    .panel-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .agent-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .agent-tag svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    /* 2. Goal Input */
+    .goal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .goal-textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.48;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .goal-textarea:focus {
+      border-color: var(--accent-border);
+      background: var(--bg-surface-elevated);
+    }
+
+    .goal-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 4px 9px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      text-align: left;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: var(--bg-surface-elevated);
+    }
+
+    .chip.is-active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      appearance: none;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0b0908;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    /* Section divider */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .section-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* 3. Vertical Timeline */
+    .timeline-section {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 16px;
+    }
+
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 10px;
+      padding-bottom: 14px;
+    }
+
+    .step:last-child {
+      padding-bottom: 0;
+    }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 20px;
+      bottom: 2px;
+      width: 1px;
+      background: var(--border-subtle);
+    }
+
+    .step:last-child::before {
+      display: none;
+    }
+
+    .step.step--done::before {
+      background: rgba(229, 115, 59, 0.35);
+    }
+
+    .step-node {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .step--done .step-node {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .step--working .step-node {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0908;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .step--waiting .step-node {
+      background: var(--bg-surface-inset);
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .step-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 21px;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .step--waiting .step-title {
+      color: var(--text-muted);
+    }
+
+    .step-state {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .step--done .step-state {
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .step--working .step-state {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+
+    .step--waiting .step-state {
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Lookup sub-lines */
+    .lookup-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--bg-surface-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .lookup-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .lookup-line svg {
+      margin-top: 2px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Objection cards */
+    .objections {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .objection-card {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .objection-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .objection-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .severity-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .severity-mark--high {
+      color: var(--nogo);
+      background: var(--nogo-soft);
+      border: 1px solid var(--nogo-border);
+    }
+
+    .severity-mark--med {
+      color: var(--caution);
+      background: var(--caution-soft);
+      border: 1px solid var(--caution-border);
+    }
+
+    .objection-desc {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+
+    /* Highlighted decision card */
+    .decision-card {
+      padding: 11px 12px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(229, 115, 59, 0.22) 0%, rgba(229, 115, 59, 0.08) 100%);
+      border: 1px solid rgba(229, 115, 59, 0.55);
+      border-left: 3px solid var(--accent);
+      box-shadow: 0 0 0 1px rgba(229, 115, 59, 0.14), 0 8px 20px -8px rgba(229, 115, 59, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .decision-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent-hover);
+    }
+
+    .decision-headline {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .decision-headline svg {
+      color: var(--accent-hover);
+      flex-shrink: 0;
+    }
+
+    .decision-sub {
+      margin: 0;
+      font-size: 11.5px;
+      color: #c5ccd8;
+      line-height: 1.44;
+    }
+
+    /* 4. Plan Card */
+    .plan-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .plan-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .plan-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+    }
+
+    .plan-headline {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .site-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 360px) {
+      .site-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meta-box {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--bg-surface-inset);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-box--full {
+      grid-column: 1 / -1;
+    }
+
+    .meta-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .meta-val {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .meta-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .why-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-heading {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .why-text {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    /* 7-day strip */
+    .window-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .day-cell {
+      border-radius: 7px;
+      padding: 9px 2px;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      border: 1px solid transparent;
+      text-align: center;
+    }
+
+    .day-cell--go {
+      background: var(--go-soft);
+      border-color: var(--go-border);
+      color: var(--go);
+    }
+
+    .day-cell--caution {
+      background: var(--caution-soft);
+      border-color: var(--caution-border);
+      color: var(--caution);
+    }
+
+    .day-cell--nogo {
+      background: var(--nogo-soft);
+      border-color: var(--nogo-border);
+      color: var(--nogo);
+    }
+
+    .day-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .day-cell svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .day-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+    }
+
+    /* Protocol steps */
+    .protocol-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .protocol-item {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 8px;
+      align-items: start;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+
+    .protocol-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
+      background: var(--bg-surface-inset);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* Risks */
+    .risk-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .risk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+
+    .risk-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--caution);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Confidence footer inside card */
+    .confidence-row {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .confidence-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .confidence-bars {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .conf-bar {
+      width: 10px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border-strong);
+    }
+
+    .conf-bar.is-filled {
+      background: var(--accent);
+    }
+
+    /* 5. Summary line */
+    .summary-line {
+      padding-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(229, 115, 59, 0.45); }
+      70% { box-shadow: 0 0 0 6px rgba(229, 115, 59, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(229, 115, 59, 0); }
+    }
+
+    .step--working .step-node {
+      animation: pulse-ring 1.6s infinite;
+    }
+  </style>
+</head>
+<body>
+  <aside class="panel" aria-label="Campaign planner agent">
+    <!-- 1. Title & Agent Tag -->
+    <header class="panel-header">
+      <div class="header-top">
+        <span class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          Dust Twins · Mission Planner
+        </span>
+        <span class="agent-tag">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.5L9.8 6.2L14.5 8L9.8 9.8L8 14.5L6.2 9.8L1.5 8L6.2 6.2L8 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          </svg>
+          AI agent · Gemini
+        </span>
+      </div>
+      <h1 class="panel-title">Plan a field-test campaign</h1>
+    </header>
+
+    <!-- 2. Goal Input, Example Chips & Primary CTA -->
+    <section class="goal-section" aria-label="Campaign goal">
+      <label class="goal-label" for="goal-input">Campaign goal</label>
+      <textarea id="goal-input" class="goal-textarea" rows="3">Validate electrostatic dust adhesion on solar-array coatings under low-humidity saltation matching InSight's Elysium Planitia site.</textarea>
+
+      <div class="chips-row" role="group" aria-label="Example goals">
+        <button type="button" class="chip is-active" data-goal="Validate electrostatic dust adhesion on solar-array coatings under low-humidity saltation matching InSight's Elysium Planitia site.">InSight solar adhesion</button>
+        <button type="button" class="chip" data-goal="Test optical anemometer fouling during threshold wind-tunnel saltation matching Perseverance at Jezero Crater.">Jezero wind saltation</button>
+        <button type="button" class="chip" data-goal="Measure fine-regolith crusting and thermal conductivity drift under diurnal frost cycles matching Phoenix.">Phoenix polar regolith</button>
+      </div>
+
+      <button type="button" id="plan-btn" class="btn-primary">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span id="plan-btn-label">Plan the campaign</span>
+      </button>
+    </section>
+
+    <!-- 3. Vertical Timeline of Six Steps -->
+    <section class="timeline-section" aria-label="Agent reasoning trace">
+      <div class="section-head">
+        <span class="section-label">Agent trace</span>
+        <span class="section-meta" id="trace-status">6 / 6 complete</span>
+      </div>
+
+      <ol class="timeline" id="timeline-list">
+        <li class="step step--done" data-step="0">
+          <span class="step-node" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <div class="step-body">
+            <div class="step-row">
+              <span class="step-title">Makes a plan</span>
+              <span class="step-state">Done</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="step step--done" data-step="1">
+          <span class="step-node" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <div class="step-body">
+            <div class="step-row">
+              <span class="step-title">Looks things up</span>
+              <span class="step-state">Done</span>
+            </div>
+            <div class="lookup-lines">
+              <div class="lookup-line">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" /><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+                <span>Read the twins: 10 twins of InSight's site</span>
+              </div>
+              <div class="lookup-line">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" /><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+                <span>Queried ERA5 wind &amp; RH logs (2015–2025)</span>
+              </div>
+              <div class="lookup-line">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" /><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+                <span>Checked dust-flux optical depth &amp; road access</span>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="step step--done" data-step="2">
+          <span class="step-node" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <div class="step-body">
+            <div class="step-row">
+              <span class="step-title">Drafts a pick</span>
+              <span class="step-state">Done</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="step step--done" data-step="3">
+          <span class="step-node" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <div class="step-body">
+            <div class="step-row">
+              <span class="step-title">Argues against itself</span>
+              <span class="step-state">Done</span>
+            </div>
+            <div class="objections">
+              <div class="objection-card">
+                <div class="objection-head">
+                  <span class="objection-title">Khairpur irrigated clay-silt crusting</span>
+                  <span class="severity-mark severity-mark--high">High</span>
+                </div>
+                <p class="objection-desc">Recent canal spillover raises morning RH above 14%, damping electrostatic particle lift.</p>
+              </div>
+              <div class="objection-card">
+                <div class="objection-head">
+                  <span class="objection-title">Unpaved transit vibration risk</span>
+                  <span class="severity-mark severity-mark--med">Med</span>
+                </div>
+                <p class="objection-desc">4.5-hour corrugated track approach risks pre-run drift on the quartz microbalance.</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="step step--done" data-step="4">
+          <span class="step-node" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <div class="step-body">
+            <div class="step-row">
+              <span class="step-title">Decides whether to change</span>
+              <span class="step-state">Done</span>
+            </div>
+            <div class="decision-card">
+              <span class="decision-eyebrow">Site switch · 1 rewrite</span>
+              <div class="decision-headline">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.5 5.5H13.5M13.5 5.5L10.5 2.5M13.5 5.5L10.5 8.5M13.5 10.5H2.5M2.5 10.5L5.5 7.5M2.5 10.5L5.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Changed its pick: Khairpur → Vihari</span>
+              </div>
+              <p class="decision-sub">Vihari preserves dry quartz-feldspar fines (&lt;11% RH) with paved staging 25 min from the test plot.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="step step--done" data-step="5">
+          <span class="step-node" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <div class="step-body">
+            <div class="step-row">
+              <span class="step-title">Checks every number</span>
+              <span class="step-state">Done</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. The Plan Card -->
+    <section class="plan-card" aria-label="Recommended field-test plan">
+      <div class="plan-header">
+        <span class="plan-eyebrow">Campaign brief · Twin #2</span>
+        <h2 class="plan-headline">Vihari Margin — InSight Dust Adhesion Run</h2>
+      </div>
+
+      <div class="site-grid">
+        <div class="meta-box">
+          <span class="meta-key">Chosen site</span>
+          <span class="meta-val">Vihari, Punjab</span>
+          <span class="meta-sub">29.98° N, 72.35° E</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-key">Backup site</span>
+          <span class="meta-val">Khairpur, Sindh</span>
+          <span class="meta-sub">27.53° N, 68.76° E</span>
+        </div>
+        <div class="meta-box meta-box--full">
+          <span class="meta-key">Recommended months</span>
+          <span class="meta-val">November – February</span>
+          <span class="meta-sub">Dry NE monsoon · daytime RH 18–26%, steady 6–9 m/s gusts</span>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <h3 class="sub-heading">Why Vihari</h3>
+        <p class="why-text">Unirrigated dune-margin silt (d50 = 14 µm) matches Elysium Planitia saltation thresholds without morning clay crusting, and keeps instrument transit under 30 minutes on sealed roads.</p>
+      </div>
+
+      <div class="why-block">
+        <h3 class="sub-heading">7-day operational window</h3>
+        <div class="window-strip" role="list" aria-label="Seven day operational forecast">
+          <div class="day-cell day-cell--go" role="listitem">
+            <span class="day-num">D1</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4" /><path d="M5.5 8.2L7.2 9.9L10.7 6.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="day-label">Go</span>
+          </div>
+          <div class="day-cell day-cell--go" role="listitem">
+            <span class="day-num">D2</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4" /><path d="M5.5 8.2L7.2 9.9L10.7 6.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="day-label">Go</span>
+          </div>
+          <div class="day-cell day-cell--caution" role="listitem">
+            <span class="day-num">D3</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.3L14.2 13.2H1.8L8 2.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M8 6.5V9.5M8 11.4V11.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+            <span class="day-label">Caution</span>
+          </div>
+          <div class="day-cell day-cell--nogo" role="listitem">
+            <span class="day-num">D4</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4" /><path d="M5.8 5.8L10.2 10.2M10.2 5.8L5.8 10.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+            <span class="day-label">No-go</span>
+          </div>
+          <div class="day-cell day-cell--caution" role="listitem">
+            <span class="day-num">D5</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.3L14.2 13.2H1.8L8 2.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M8 6.5V9.5M8 11.4V11.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+            <span class="day-label">Caution</span>
+          </div>
+          <div class="day-cell day-cell--go" role="listitem">
+            <span class="day-num">D6</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4" /><path d="M5.5 8.2L7.2 9.9L10.7 6.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="day-label">Go</span>
+          </div>
+          <div class="day-cell day-cell--go" role="listitem">
+            <span class="day-num">D7</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4" /><path d="M5.5 8.2L7.2 9.9L10.7 6.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="day-label">Go</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <h3 class="sub-heading">Protocol steps</h3>
+        <ol class="protocol-list">
+          <li class="protocol-item">
+            <span class="protocol-num">1</span>
+            <span>Anchor 3 coated coupon arrays 0.4 m above undisturbed silt; zero electrostatic bias probe.</span>
+          </li>
+          <li class="protocol-item">
+            <span class="protocol-num">2</span>
+            <span>Log 10 Hz anemometer, RH, and shortwave irradiance across peak afternoon saltation (13:00–16:30).</span>
+          </li>
+          <li class="protocol-item">
+            <span class="protocol-num">3</span>
+            <span>Run electrostatic pulse sweep (+400 V / -400 V) and capture macro reflectance before sunset.</span>
+          </li>
+          <li class="protocol-item">
+            <span class="protocol-num">4</span>
+            <span>Seal witness plates in dry nitrogen canisters for particle-size PSD verification.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="why-block">
+        <h3 class="sub-heading">Key risks</h3>
+        <ul class="risk-list">
+          <li class="risk-item">
+            <span class="risk-dot" aria-hidden="true"></span>
+            <span>Day 4 western disturbance brings brief morning dew; pause array bias until RH drops below 25%.</span>
+          </li>
+          <li class="risk-item">
+            <span class="risk-dot" aria-hidden="true"></span>
+            <span>Agricultural tractor dust plumes within 1.2 km east; orient upwind sensors to 310° NW.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="confidence-row">
+        <span class="sub-heading">Confidence level</span>
+        <div class="confidence-val">
+          <div class="confidence-bars" aria-hidden="true">
+            <span class="conf-bar is-filled"></span>
+            <span class="conf-bar is-filled"></span>
+            <span class="conf-bar is-filled"></span>
+            <span class="conf-bar is-filled"></span>
+            <span class="conf-bar"></span>
+          </div>
+          <span>High · 0.89</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Summary Line -->
+    <footer class="summary-line">
+      14 model calls · 9 lookups · 31 figures checked · 1 rewrite · 48 s
+    </footer>
+  </aside>
+
+  <script>
+    (function () {
+      const textarea = document.getElementById("goal-input");
+      const chips = Array.from(document.querySelectorAll(".chip"));
+      const planBtn = document.getElementById("plan-btn");
+      const planBtnLabel = document.getElementById("plan-btn-label");
+      const traceStatus = document.getElementById("trace-status");
+      const steps = Array.from(document.querySelectorAll("#timeline-list .step"));
+
+      const ICON_DONE = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const ICON_WORK = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>';
+      const ICON_WAIT = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.4"/></svg>';
+
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chips.forEach((c) => c.classList.remove("is-active"));
+          chip.classList.add("is-active");
+          textarea.value = chip.getAttribute("data-goal") || "";
+          textarea.focus();
+        });
+      });
+
+      function setStepState(stepEl, state) {
+        stepEl.classList.remove("step--done", "step--working", "step--waiting");
+        stepEl.classList.add("step--" + state);
+        const badge = stepEl.querySelector(".step-state");
+        const node = stepEl.querySelector(".step-node");
+        if (state === "done") {
+          badge.textContent = "Done";
+          node.innerHTML = ICON_DONE;
+        } else if (state === "working") {
+          badge.textContent = "Working";
+          node.innerHTML = ICON_WORK;
+        } else {
+          badge.textContent = "Waiting";
+          node.innerHTML = ICON_WAIT;
+        }
+      }
+
+      let running = false;
+      planBtn.addEventListener("click", () => {
+        if (running) return;
+        running = true;
+        planBtn.disabled = true;
+        planBtnLabel.textContent = "Planning campaign...";
+        steps.forEach((s) => setStepState(s, "waiting"));
+        traceStatus.textContent = "0 / 6 complete";
+
+        let idx = 0;
+        function advance() {
+          if (idx > 0) {
+            setStepState(steps[idx - 1], "done");
+            traceStatus.textContent = idx + " / 6 complete";
+          }
+          if (idx < steps.length) {
+            setStepState(steps[idx], "working");
+            idx += 1;
+            setTimeout(advance, 520);
+          } else {
+            traceStatus.textContent = "6 / 6 complete";
+            planBtn.disabled = false;
+            planBtnLabel.textContent = "Plan the campaign";
+            running = false;
+          }
+        }
+        advance();
+      });
+    })();
+  </script>
+</body>
+</html>
