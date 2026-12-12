@@ -64,12 +64,7 @@ flowchart LR
 
 ## 4. The campaign agent
 
-The workflow, the model and the function calls, as an architecture diagram. Every step calls Gemini; Research and Revise may ask for function calls; the last check is plain code.
-
-<p align="center"><img src="readme/agent-architecture.png" alt="Inside the AI agent, as an architecture diagram. On the left, the agent workflow on Cloud Run: the team's goal goes into six steps in order, Plan, Research, Draft, Sceptic, Revise and Write, then a code check that uses no model. If the check fails the plan goes back to Write, at most twice; if it passes, the field-test plan is shown on the globes. Every step calls Gemini on Vertex AI, signed in with a service account. Research and Revise can make function calls, which the server runs: list_sites, get_twins, get_twin_detail and get_checks read the pipeline output shipped with the app, and get_live_conditions reads the Open-Meteo forecast, sending only coordinates. The code check enforces that every figure was looked up, that the pick is a real twin inside the travel limit, and that anything still untraced after two rewrites is flagged." width="100%"></p>
-
-<details>
-<summary>The same diagram as text</summary>
+The workflow and its function calls, as a diagram. The left column is the agent's six steps; every step calls Gemini, Research and Revise may ask for function calls, and the last check is plain code.
 
 ```mermaid
 flowchart TB
@@ -109,8 +104,6 @@ flowchart TB
   F1 & F2 & F3 & F4 --> DATA
   F5 -->|"coordinates only"| OM
 ```
-
-</details>
 
 Code: `web/app/api/agent/campaign.ts` (agent), `core.ts` (data facts, tools, number check, model call),
 `route.ts` (endpoint and guards), `web/lib/campaign-types.ts` (the event contract), and
