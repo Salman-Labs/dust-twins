@@ -226,6 +226,8 @@ The third feature is an agent with its own checks; see [The campaign agent](#the
 
 **Design.** The campaign panel was designed in Google Stitch and then built to follow that design. The prompt, the generated screen, the exported design and pictures of the built panel are in [`docs/submission/stitch/`](docs/submission/stitch/).
 
+**Prompt testing.** The campaign agent's plan and research prompts were tested by hand in Google AI Studio, on the same model the app calls. The prompts, screenshots and results are in [`docs/submission/ai-studio/`](docs/submission/ai-studio/).
+
 The story-mode narration (`web/public/audio/story-*.mp3`) is AI-generated speech, made with ElevenLabs text-to-speech from a script in `pipeline/narrate.py`. Each file carries that statement in its metadata.
 
 ## Run it
