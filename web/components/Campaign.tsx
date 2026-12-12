@@ -3,7 +3,10 @@
 // The campaign planner: an AI agent takes a goal and returns a field-test plan. The screen shows each stage of its
 // work as it happens (plan, research, draft, critique, revise, verify), then the plan itself. Events come from
 // /api/agent (mode "campaign") as NDJSON; see lib/campaign-types.ts. A saved run replays through the same rendering.
-import { useEffect, useRef, useState } from "react";
+// Where it draws: the sidebar keeps the goal form and a short summary card. The agent's steps and the plan open in a
+// wide sheet over the globes (Sheet), so neither is squeezed into the 380px sidebar.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { CampaignEvent, CampaignPhase, CampaignPlan, DayOutlook, Pick } from "@/lib/campaign-types";
 import { ERR, Note, OwnKey, TOOL_WORDS, readKey } from "./Planner";
 
@@ -136,7 +139,8 @@ function Steps({ steps }: { steps: Ev<"step">[] }) {
   );
 }
 
-function Trace({ events, busy, replay, children }: { events: CampaignEvent[]; busy: boolean; replay: boolean; children?: React.ReactNode }) {
+/** Where a run stands: the state of each of the six steps, how many are done, and what the working one says. */
+function progress(events: CampaignEvent[], busy: boolean) {
   const seen = new Set<CampaignPhase>();
   let cur: CampaignPhase | null = null, curText = "";
   for (const e of events) {
@@ -145,10 +149,15 @@ function Trace({ events, busy, replay, children }: { events: CampaignEvent[]; bu
     if (e.type === "phase") curText = e.text;
   }
   const finished = events.some((e) => e.type === "final");
+  const states = PHASES.map(({ id }) => (!seen.has(id) ? "waiting" : finished ? "done" : (busy && cur === id) ? "working" : "done") as "waiting" | "working" | "done");
+  const at = states.indexOf("working");
+  return { states, complete: states.filter((x) => x === "done").length, curText, working: at < 0 ? null : PHASES[at].label };
+}
+
+function Trace({ events, busy, replay, children }: { events: CampaignEvent[]; busy: boolean; replay: boolean; children?: React.ReactNode }) {
+  const { states, complete, curText } = progress(events, busy);
   const of = <T extends CampaignEvent["type"]>(t: T) => events.filter((e): e is Ev<T> => e.type === t);
   const steps = (p: CampaignPhase) => of("step").filter((s) => s.phase === p);
-  const states = PHASES.map(({ id }) => (!seen.has(id) ? "waiting" : finished ? "done" : (busy && cur === id) ? "working" : "done") as "waiting" | "working" | "done");
-  const complete = states.filter((x) => x === "done").length;
   return (
     <>
       <div className="flex items-center justify-between gap-2">
@@ -228,14 +237,14 @@ function Trace({ events, busy, replay, children }: { events: CampaignEvent[]; bu
 }
 
 /** A boxed fact: label over value, as the design's pick / backup / months tiles. */
-const Meta = ({ k, children, full }: { k: string; children: React.ReactNode; full?: boolean }) => (
-  <div className={`grid min-w-0 content-start gap-0.5 rounded-[7px] border border-line bg-bg px-2.5 py-2 ${full ? "col-span-full" : ""}`}>
+const Meta = ({ k, children, span = "" }: { k: string; children: React.ReactNode; span?: string }) => (
+  <div className={`grid min-w-0 content-start gap-0.5 rounded-[7px] border border-line bg-bg px-2.5 py-2 ${span}`}>
     <dt className={`${mono} text-[10px] text-mute`}>{k}</dt>
     <dd className={`text-[12.5px] font-medium leading-[1.35] ${Wrap}`}>{children}</dd>
   </div>
 );
 
-function Plan({ goal, final }: { goal: string; final: Final }) {
+function Plan({ goal, final, onShow }: { goal: string; final: Final; onShow: () => void }) {
   const p = final.plan;
   const [sel, setSel] = useState<number | null>(null);
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
@@ -248,15 +257,16 @@ function Plan({ goal, final }: { goal: string; final: Final }) {
   const bars = { low: 1, medium: 2, high: 3 }[p.confidence] ?? 0;   // decoration only; the word carries the meaning
   return (
     <>
-      <section className="mt-5 grid gap-3.5 rounded-[10px] border border-ink/15 bg-surface p-3.5" aria-label="The campaign plan">
+      <section className="grid gap-3.5 xl:gap-4" aria-label="The campaign plan">
         <div className="grid gap-1">
           <p className={`${mono} text-[10px] text-accent`}>Plan · Twin #{p.pick.rank}</p>
-          <h3 className="text-[15.5px] font-semibold leading-[1.3] tracking-[-0.015em]">{p.headline}</h3>
+          <h3 className="text-[15.5px] font-semibold leading-[1.3] tracking-[-0.015em] xl:text-[18px]">{p.headline}</h3>
         </div>
-        <dl className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-          <Meta k="Pick" full={!p.backup}>{place(p.pick)}</Meta>
+        {/* in the wide sheet the tiles sit in one row; in a narrow one the months take a full row */}
+        <dl className={`grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 ${p.backup ? "xl:grid-cols-3" : ""}`}>
+          <Meta k="Pick" span={p.backup ? "" : "col-span-full xl:col-span-1"}>{place(p.pick)}</Meta>
           {p.backup && <Meta k="Backup">{place(p.backup)}</Meta>}
-          <Meta k="Months" full><span className="num text-accent-hover">{p.months.join(", ")}</span></Meta>
+          <Meta k="Months" span="col-span-full xl:col-span-1"><span className="num text-accent-hover">{p.months.join(", ")}</span></Meta>
         </dl>
         <div className="grid gap-1"><H>Why</H><p className="text-[12.5px] leading-[1.5] text-dim">{p.why}</p></div>
 
@@ -274,8 +284,8 @@ function Plan({ goal, final }: { goal: string; final: Final }) {
                         <span className="block text-[11px] leading-4 text-ink">{t.wd}</span>
                         <span className="block text-[9.5px] leading-3 text-dim">{t.dm}</span>
                         <VerdictI v={d.verdict} s={16} />
-                        {/* sans, not mono: "caution" has to fit a 38px cell in the sidebar */}
-                        <span className="block text-[8px] font-semibold uppercase leading-3">{v[0]}</span>
+                        {/* sans, not mono: "caution" has to fit a 38px cell on a phone */}
+                        <span className="block text-[8px] font-semibold uppercase leading-3 xl:text-[9.5px]">{v[0]}</span>
                       </button>
                     </li>
                   );
@@ -288,13 +298,15 @@ function Plan({ goal, final }: { goal: string; final: Final }) {
           ) : <p className="text-[13px] leading-5 text-dim">The live forecast could not be read, so there is no this-week check</p>}
         </div>
 
-        <div className="grid gap-1.5">
+        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:gap-5">
+        <div className="grid content-start gap-1.5">
           <H>Protocol</H>
           <ol className="grid gap-1.5">{p.protocol.map((x, i) => <li key={i} className="grid grid-cols-[19px_1fr] items-start gap-2 text-[12.5px] leading-[1.42] text-dim"><span className="num mt-px grid h-[19px] w-[19px] place-items-center rounded border border-line bg-bg text-[10.5px] text-ink">{i + 1}</span><span className={Wrap}>{x}</span></li>)}</ol>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid content-start gap-1.5">
           <H>Risks</H>
           <ul className="grid gap-1.5">{p.risks.map((x, i) => <li key={i} className="flex items-start gap-2 text-[12px] leading-[1.42] text-dim"><span className="mt-[6px] h-[5px] w-[5px] shrink-0 rounded-full bg-caution" aria-hidden /><span className={Wrap}>{x}</span></li>)}</ul>
+        </div>
         </div>
 
         <div className="grid gap-1.5 border-t border-line pt-2.5">
@@ -314,13 +326,110 @@ function Plan({ goal, final }: { goal: string; final: Final }) {
             {final.unverified.length} figure{final.unverified.length === 1 ? "" : "s"} could not be traced to the data: {final.unverified.join(", ")}
           </p>
         )}
-        <button onClick={copy} className="row h-9 rounded-lg border border-line bg-bg px-3.5 text-[13px] font-medium hover:border-ink/25 hover:bg-white/[0.04]">{copied === "ok" ? "Copied" : copied === "fail" ? "Could not copy" : "Copy plan"}</button>
+        <div className="grid gap-2 min-[360px]:grid-cols-2">
+          <button onClick={copy} className="row h-9 rounded-lg border border-line bg-bg px-3.5 text-[13px] font-medium hover:border-ink/25 hover:bg-white/[0.04]">{copied === "ok" ? "Copied" : copied === "fail" ? "Could not copy" : "Copy plan"}</button>
+          <button onClick={onShow} className="row h-9 rounded-lg border border-accent-border bg-accent-soft px-3.5 text-[13px] font-medium text-accent-hover hover:brightness-125">Show the pick on the globes</button>
+        </div>
         <span className="sr-only" aria-live="polite">{copied ? "Plan copied" : ""}</span>
       </section>
       <p className="num mt-3 text-center text-[10.5px] leading-4 text-mute">
         {s.modelCalls} model calls · {s.toolCalls} lookups · {s.figuresChecked} figures checked · {s.rewrites} rewrite{s.rewrites === 1 ? "" : "s"} · {Math.round(s.seconds)} s · {final.model}
       </p>
     </>
+  );
+}
+
+type Run = { goal: string; events: CampaignEvent[]; busy: boolean; saved: boolean; secs: number; err: string | null };
+
+/** The wide sheet over the globes: the agent's steps on the left, the plan on the right. The sidebar stays usable beside it. */
+function Sheet({ run, onClose }: { run: Run; onClose: () => void }) {
+  const { goal, events, busy, saved, secs, err } = run;
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    close.current?.focus();
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    const was = document.body.style.overflow;
+    document.body.style.overflow = "hidden";   // on a phone the sheet fills the screen, so the page behind must not scroll
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = was; };
+  }, [onClose]);
+  const final = events.find((e): e is Final => e.type === "final");
+  const refused = events.find((e): e is Ev<"refused"> => e.type === "refused");
+  const { working } = progress(events, busy);
+  return createPortal(
+    // z-15: above the two sidebars (z-10), below story mode (z-20) and the evidence and guide dialogs (z-30)
+    <div className="fixed inset-0 z-[15] md:right-[380px]">
+      <div className="absolute inset-0 bg-black/65" onClick={onClose} aria-hidden />
+      <section role="dialog" aria-label="Field-test campaign: the agent's steps and its plan"
+        className="surface absolute inset-0 flex flex-col overflow-hidden md:inset-y-4 md:left-auto md:right-4 md:w-[min(840px,calc(100%-2rem))] md:rounded-2xl md:border md:border-line md:shadow-[0_24px_80px_rgba(0,0,0,0.6)]">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line px-5 py-3.5">
+          <h2 className="text-[17px] font-semibold leading-tight tracking-[-0.02em]">Field-test campaign</h2>
+          <span className="num inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-2 py-[3px] text-[10.5px] text-dim max-[430px]:hidden"><span className="text-accent"><SparkI /></span>AI agent · Gemini</span>
+          <button ref={close} onClick={onClose} className="row ml-auto rounded-lg bg-white/[0.07] px-3 py-1.5 text-[13px] hover:bg-white/[0.12]">Close</button>
+        </header>
+        {/* below xl: one scrolling column (flex, so the plan can be ordered first); from xl: two columns that scroll on their own */}
+        <div className="scroll flex min-h-0 flex-1 flex-col overflow-y-auto xl:grid xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[minmax(0,1fr)] xl:overflow-hidden">
+          <div className={`scroll min-h-0 px-5 py-4 max-xl:shrink-0 xl:overflow-y-auto xl:border-r xl:border-line ${final ? "max-xl:order-last" : ""}`} aria-live="polite">
+            <Trace events={events} busy={busy} replay={saved}>
+              <p className={`mt-2 text-[12.5px] leading-[1.45] text-dim ${Wrap}`}>{goal}</p>
+              {saved ? <p className="mt-1 text-[11px] text-caution">Saved run, replayed. The live agent is not available right now</p>
+                : busy && <p className="num mt-1 text-[11px] text-mute">Working for {secs} s. A run usually takes under a minute</p>}
+            </Trace>
+          </div>
+          {/* one column below xl: the finished plan goes above the steps there, so it is the first thing read */}
+          <div className={`scroll min-h-0 px-5 py-4 max-xl:shrink-0 xl:overflow-y-auto ${final ? "max-xl:border-b max-xl:border-line" : "max-xl:border-t max-xl:border-line"} ${busy && !final && !refused ? "max-xl:hidden" : ""}`}>
+            {final ? <Plan goal={goal} final={final} onShow={onClose} />
+              : refused ? <p className="text-[13px] leading-5 text-dim">{refused.text}</p>
+              : busy ? (
+                <div className="grid gap-2 rounded-[10px] border border-dashed border-line px-4 py-6 text-center">
+                  <p className="text-[13px] font-medium leading-5">The plan appears here when the agent finishes</p>
+                  <p className="text-[12px] leading-4 text-dim">{working ? `Now: ${working.toLowerCase()}` : "Starting"}<span className="dots" aria-hidden><i>.</i><i>.</i><i>.</i></span></p>
+                </div>
+              ) : <p className="text-[13px] leading-5 text-dim">The run stopped before a plan was written{err ? `. ${ERR[err] ?? "The model did not answer"}` : ""}</p>}
+            {final && <Note>{saved ? "Saved run, replayed. " : ""}Planned by an AI agent (Gemini) from this app&apos;s data. Every number was checked against it</Note>}
+          </div>
+        </div>
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
+/** The sidebar's short card: where the run stands, the pick once there is one, and the button that opens the sheet. */
+function Summary({ run, open, onToggle }: { run: Run; open: boolean; onToggle: () => void }) {
+  const { events, busy, saved, secs } = run;
+  const final = events.find((e): e is Final => e.type === "final");
+  const refused = events.find((e): e is Ev<"refused"> => e.type === "refused");
+  const changed = events.find((e): e is Ev<"revision"> => e.type === "revision" && e.changed);
+  const { complete, working } = progress(events, busy);
+  const p = final?.plan;
+  const tone = final ? "border-go-border" : busy ? "border-accent-border" : "border-line";
+  const status = final ? `Plan ready · ${complete} / ${PHASES.length} steps` : busy ? `${saved ? "Replaying" : "Working"} · ${complete} / ${PHASES.length} steps` : refused ? "No plan" : "Stopped";
+  return (
+    <div className={`mt-4 grid gap-2.5 rounded-[10px] border bg-surface p-3 ${tone}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`${mono} inline-flex items-center gap-1.5 text-[10px] ${final ? "text-go" : busy ? "text-accent" : "text-mute"}`}>
+          {busy && <span className="camp-pulse h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />}{status}
+        </span>
+        <span className="num text-[10.5px] text-mute">{final ? `${Math.round(final.stats.seconds)} s` : busy ? `${secs} s` : ""}</span>
+      </div>
+      <div className="grid gap-1" aria-live="polite">
+        {p ? (
+          <>
+            <p className={`text-[14px] font-semibold leading-[1.3] ${Wrap}`}>{place(p.pick)}</p>
+            <p className="num text-[12px] leading-[1.45] text-accent-hover">{p.months.join(", ")}</p>
+            <p className={`text-[12px] leading-[1.45] text-dim ${Wrap}`}>{p.backup ? `Backup: ${place(p.backup)} · ` : ""}Confidence: {p.confidence}</p>
+            {changed && <p className={`text-[12px] leading-[1.45] text-accent-hover ${Wrap}`}>Changed its pick: {changed.from.place} → {changed.to.place}</p>}
+          </>
+        ) : refused ? <p className="text-[12.5px] leading-[1.45] text-dim">{refused.text}</p>
+          : busy ? <p className="text-[12.5px] leading-[1.45] text-dim">{working ?? "Starting"}<span className="dots" aria-hidden><i>.</i><i>.</i><i>.</i></span></p>
+          : <p className="text-[12.5px] leading-[1.45] text-dim">The run stopped before a plan was written</p>}
+        {saved && <p className="text-[11px] leading-4 text-caution">Saved run, replayed</p>}
+      </div>
+      <button onClick={onToggle} aria-expanded={open} className="row flex h-9 w-full items-center justify-center rounded-lg border border-line bg-bg px-3.5 text-[13px] font-medium hover:border-ink/25 hover:bg-white/[0.04]">
+        {open ? "Close the wide view" : final ? "Open the plan" : busy ? "Watch the agent work" : "Open the run"}
+      </button>
+    </div>
   );
 }
 
@@ -332,6 +441,9 @@ export function Campaign({ onAction }: { onAction: (a: Final["action"]) => void 
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [secs, setSecs] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [examples, setExamples] = useState(true);
+  const shut = useCallback(() => setOpen(false), []);
   const token = useRef(0);
   useEffect(() => () => { token.current++; }, []);
   useEffect(() => {
@@ -360,7 +472,7 @@ export function Campaign({ onAction }: { onAction: (a: Final["action"]) => void 
   const run = async () => {
     if (!ok || busy) return;
     const id = ++token.current;
-    setBusy(true); setErr(null); setEvents([]); setSaved(false); setRan(text);
+    setBusy(true); setErr(null); setEvents([]); setSaved(false); setRan(text); setOpen(true); setExamples(false);
     const error = await campaignStream(text, push);
     if (id === token.current && error) {
       setErr(error);
@@ -369,8 +481,8 @@ export function Campaign({ onAction }: { onAction: (a: Final["action"]) => void 
     if (id === token.current) setBusy(false);
   };
 
-  const final = events.find((e): e is Final => e.type === "final");
-  const refused = events.find((e): e is Ev<"refused"> => e.type === "refused");
+  const state: Run = { goal: ran, events, busy, saved, secs, err };
+  const started = busy || events.length > 0;
 
   return (
     <div>
@@ -395,8 +507,11 @@ export function Campaign({ onAction }: { onAction: (a: Final["action"]) => void 
           </div>
         </div>
         <div>
-          <Label>Or try an example</Label>
-          <ul className="mt-1.5 grid gap-1.5">
+          <button onClick={() => setExamples((x) => !x)} aria-expanded={examples} className="row -my-1 flex w-full items-center justify-between gap-2 py-1 text-left text-[11px] font-medium uppercase tracking-[0.06em] text-mute hover:text-ink">
+            Or try an example
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={examples ? "rotate-180" : ""}><path d="m4 6 4 4 4-4" /></svg>
+          </button>
+          {examples && <ul className="mt-1.5 grid gap-1.5">
             {EXAMPLES.map((x, i) => {
               const on = goal === x;
               return (
@@ -409,26 +524,16 @@ export function Campaign({ onAction }: { onAction: (a: Final["action"]) => void 
                 </li>
               );
             })}
-          </ul>
+          </ul>}
         </div>
         <button onClick={run} disabled={!ok || busy} className="row mt-0.5 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-accent text-[13px] font-semibold tracking-[-0.01em] text-bg hover:bg-accent-hover active:translate-y-px disabled:hover:bg-accent">
           {busy ? (saved ? "Replaying…" : "Planning…") : <>Plan the campaign<ArrowI /></>}
         </button>
       </div>
 
-      {(busy || events.length > 0) && (
-        <div className="mt-5 border-t border-line pt-4" aria-live="polite">
-          <Trace events={events} busy={busy} replay={saved}>
-            <p className={`mt-2 text-[12.5px] leading-[1.45] text-dim ${Wrap}`}>{ran}</p>
-            {saved ? <p className="mt-1 text-[11px] text-caution">Saved run, replayed. The live agent is not available right now</p>
-              : busy && <p className="num mt-1 text-[11px] text-mute">Working for {secs} s. A run usually takes under a minute</p>}
-          </Trace>
-          {refused && <p className="mt-1 text-[13px] leading-5 text-dim">{refused.text}</p>}
-        </div>
-      )}
-      {final && <Plan goal={ran} final={final} />}
-      {(final || saved) && <Note>{saved ? "Saved run, replayed. " : ""}Planned by an AI agent (Gemini) from this app&apos;s data. Every number was checked against it</Note>}
+      {started && <Summary run={state} open={open} onToggle={() => setOpen((o) => !o)} />}
       {err && <OwnKey error={err} onSaved={run} />}
+      {started && open && <Sheet run={state} onClose={shut} />}
     </div>
   );
 }
