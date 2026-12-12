@@ -499,9 +499,10 @@ export default function App() {
             </button>
           )}
         </div>
-        <Section title="Plan a field-test campaign" aside={<span className="text-[11px] text-mute">AI agent · Gemini</span>}>
+        {/* the campaign panel draws its own header (eyebrow, title, agent tag), so it skips Section */}
+        <section className="border-t border-line px-5 py-5">
           <Campaign onAction={turnGlobes} />
-        </Section>
+        </section>
         <Section title="Ask a planning question" aside={<span className="text-[11px] text-mute">AI · Gemini</span>}>
           <Ask showing={twin && site ? `${twin.near}, ${twin.country} for ${site.name} · ${monthRange(twin.test_months)}` : null} onAction={turnGlobes} />
         </Section>

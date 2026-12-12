@@ -224,6 +224,8 @@ AI tools (Claude) were used for background research, for proposing and writing t
 
 The third feature is an agent with its own checks; see [The campaign agent](#the-campaign-agent).
 
+**Design.** The campaign panel was designed in Google Stitch and then built to follow that design. The prompt, the generated screen, the exported design and pictures of the built panel are in [`docs/submission/stitch/`](docs/submission/stitch/).
+
 The story-mode narration (`web/public/audio/story-*.mp3`) is AI-generated speech, made with ElevenLabs text-to-speech from a script in `pipeline/narrate.py`. Each file carries that statement in its metadata.
 
 ## Run it

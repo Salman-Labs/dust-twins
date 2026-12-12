@@ -1,0 +1,10 @@
+Design a side panel for a dark, scientific web app called Dust Twins. The app matches places on Earth to Mars landing sites by how dust behaves, and shows two 3D globes. This panel is an AI agent that plans a field-test campaign.
+
+Panel width about 420 px, also works on a phone. Dark background, near-black, with warm dust-orange as the accent. Calm, precise, like a mission tool. No emojis.
+
+From top to bottom:
+1. Title "Plan a field-test campaign" with a small tag "AI agent · Gemini".
+2. A text box for the goal, with three example chips under it, and a button "Plan the campaign".
+3. A vertical timeline of six steps, each with a state (waiting, working, done): "Makes a plan", "Looks things up", "Drafts a pick", "Argues against itself", "Decides whether to change", "Checks every number". Under "Looks things up" show short lines such as "Read the twins: 10 twins of InSight's site". Under "Argues against itself" show two objection cards with a severity mark. Under "Decides whether to change" show a highlighted card: "Changed its pick: Khairpur → Vihari".
+4. The plan card: a headline, the chosen site and a backup, the recommended months, a short "why", then a strip of seven day cells labelled go, caution or no-go with a colour and an icon, then numbered protocol steps, risks, and a confidence level.
+5. A small summary line: "14 model calls · 9 lookups · 31 figures checked · 1 rewrite · 48 s".
