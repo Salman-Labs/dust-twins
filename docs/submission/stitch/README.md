@@ -10,6 +10,22 @@ The "Plan a field-test campaign" panel was designed in Google Stitch, then built
 | `campaign-panel-stitch-export.html` | The design as exported from Stitch (HTML and CSS) |
 | `built-trace.png`, `built-plan.png` | The panel as built in the app, replaying the saved run |
 
+## The screenshots
+
+**The screen Stitch generated**
+
+![The campaign panel as generated in Google Stitch](campaign-panel-stitch.png)
+
+**Stitch working on a refinement**
+
+![Google Stitch refining the design: a louder Changed its pick card, and an icon and label for each day](stitch-iteration.png)
+
+**The panel as built in the app**
+
+![The built panel showing the agent trace](built-trace.png)
+
+![The built panel showing the field-test plan](built-plan.png)
+
 ## What the built panel takes from the design
 
 - The header: a small eyebrow line, the title, and the "AI agent · Gemini" pill.

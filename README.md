@@ -1,14 +1,27 @@
 <p align="center"><img src="docs/readme/banner.png" alt="Dust Twins, BuilderSpace Challenge 2026, GDGoC IST, Islamabad: where on Earth does dust behave the way it does at a Mars landing site, and in which months? An AI agent plans the field test, on Gemini on Vertex AI and Google Cloud Run. Beside the title, InSight's final selfie with its solar panels covered in dust." width="100%"></p>
 
-**Project links**
+## Submission links
 
-- **Live app (Google Cloud Run):** [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app)
-- **Website (landing page, Google Cloud Run):** [dust-twins-site-mesh7rpqeq-el.a.run.app](https://dust-twins-site-mesh7rpqeq-el.a.run.app)
-- **AI agent:** open the live app and find *Plan a field-test campaign* at the top of the right-hand panel. [How it works](#the-campaign-agent)
+Everything the BuilderSpace Challenge 2026 checklist asks for, in the checklist's order. Every link opens without signing in.
+
+| # | Required item | Where |
+| --- | --- | --- |
+| 1 | **Live deployment** | [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app) on Google Cloud Run. The AI agent is *Plan a field-test campaign*, at the top of the right-hand panel |
+| 2 | **GitHub repository** | [github.com/Salman-Labs/dust-twins](https://github.com/Salman-Labs/dust-twins) · [commit history](https://github.com/Salman-Labs/dust-twins/commits/main) · this README |
+| 3 | **Architecture diagram** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the app and stack end to end, on one page |
+| 4 | **Technical and product documentation** | [docs/TECHNICAL.md](docs/TECHNICAL.md): problem, solution, stack, Google tools used, setup guide |
+| 5 | **Google Stitch artifact** | [docs/submission/stitch/](docs/submission/stitch/): the prompt, the generated screen, the export, and the built panel |
+| 6 | **Google AI Studio and Antigravity proof** | [docs/submission/ai-studio/](docs/submission/ai-studio/): the prompts tested and six screenshots. Antigravity: see [Use of AI](#use-of-ai) |
+| 7 | **Demo video (2 min 45 s)** | [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4) |
+| 8 | **LinkedIn product announcement** | [the launch post on LinkedIn](https://lnkd.in/p/gpEyAD88) |
+| 9 | **Team** | [Team](#team) |
+
+**More to look at**
+
+- **Website (landing page):** [dust-twins-site-mesh7rpqeq-el.a.run.app](https://dust-twins-site-mesh7rpqeq-el.a.run.app)
 - **Story mode (guided 30-second walkthrough):** [open](https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1)
-- **Demo video (2 min 45 s):** [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4)
-- **Technical documentation:** [docs/TECHNICAL.md](docs/TECHNICAL.md) · [Submission checklist](#submission) · [Team](#team)
 - **Slides (7):** [view in browser](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdust-twins-mesh7rpqeq-el.a.run.app%2Fmedia%2Fdust-twins-deck.pptx) · [download .pptx](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-deck.pptx)
+- **How the agent works:** [The campaign agent](#the-campaign-agent)
 
 BuilderSpace Challenge 2026 · Google Developer Groups on Campus, Institute of Space Technology (GDGoC IST) with Google Developer Group Islamabad · Islamabad
 
@@ -327,20 +340,6 @@ python3 -m venv .venv && .venv/bin/pip install earthaccess xarray netCDF4 numpy 
 
 - `pipeline/narrate.py` and `pipeline/narrate_take.py` regenerate the narration with ElevenLabs. They read `ELEVENLABS_API_KEY` from `web/.env.local`.
 - `video/demo.mjs` and `video/demo60.mjs` record the demo videos from a running app with Playwright and ffmpeg. `deck/build.js` builds the slides with pptxgenjs. Each script sets `ROOT` to the author's folder at the top; change it to your clone first.
-
-## Submission
-
-What the BuilderSpace Challenge 2026 asks for, and where each item is.
-
-| # | Item | Where |
-|---|---|---|
-| 1 | Working product, live | [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app) on Google Cloud Run |
-| 2 | Source code | This repository, branch `main` |
-| 3 | Google Stitch design | [`docs/submission/stitch/`](docs/submission/stitch/): the prompt, the generated screen, the exported design, and pictures of the built panel |
-| 4 | Google AI Studio and Google Antigravity use | [`docs/submission/ai-studio/`](docs/submission/ai-studio/): the prompts tested, six screenshots and the results. Google Antigravity was used to review the project before release; see [Use of AI](#use-of-ai) |
-| 5 | Demo video (2 min 45 s) | [watch](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-builderspace-3min.mp4) |
-| 6 | Technical documentation | [docs/TECHNICAL.md](docs/TECHNICAL.md): overview, technology stack, architecture, setup. This README covers the same ground in [Architecture and technology](#architecture-and-technology) and [Run it](#run-it) |
-| 7 | Team | [Team](#team) |
 
 ## Team
 
