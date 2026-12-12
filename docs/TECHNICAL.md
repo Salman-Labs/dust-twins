@@ -64,6 +64,47 @@ flowchart LR
 
 ## 4. The campaign agent
 
+The workflow and its function calls, as a diagram. The left column is the agent's six steps; every step calls Gemini, Research and Revise may ask for function calls, and the last check is plain code.
+
+```mermaid
+flowchart TB
+  G(["Team's goal, typed in the browser"])
+
+  subgraph AG ["Agent workflow, on Cloud Run: six steps, each streamed to the browser"]
+    P["1. Plan<br/>reads the goal, writes its own steps"]
+    R["2. Research<br/>looks facts up, up to 8 rounds"]
+    D["3. Draft<br/>a first pick, months and a backup"]
+    Q["4. Sceptic<br/>a separate reviewer, fresh context"]
+    V["5. Revise<br/>weighs the objections, may change the pick"]
+    W["6. Write<br/>the field-test plan"]
+    K{"Code check, no model:<br/>every figure traced,<br/>travel limit kept"}
+    P --> R --> D --> Q --> V --> W --> K
+    K -->|"fails: rewrite, at most twice"| W
+  end
+
+  X["Vertex AI: Gemini<br/>gemini-3.5-flash-lite<br/>service account, no API key"]
+
+  subgraph FC ["Function calls: Gemini asks, the server runs them"]
+    F1["list_sites<br/>the five Mars sites"]
+    F2["get_twins<br/>ten Earth twins of a site"]
+    F3["get_twin_detail<br/>one twin, month by month"]
+    F4["get_checks<br/>how far to trust a result"]
+    F5["get_live_conditions<br/>7-day wind, rain and dust"]
+  end
+
+  DATA[("Pipeline output shipped with the app<br/>(NASA and LMD dust records)")]
+  OM["Open-Meteo forecast"]
+  OUT(["Field-test plan: pick, backup, months,<br/>this week's go or no-go days, risks"])
+
+  G --> P
+  K -->|"passes"| OUT
+  AG <-->|"model calls from every step"| X
+  R -.->|"function calls"| FC
+  V -.->|"function calls"| FC
+  F1 & F2 & F3 & F4 --> DATA
+  F5 -->|"coordinates only"| OM
+```
+
 Code: `web/app/api/agent/campaign.ts` (agent), `core.ts` (data facts, tools, number check, model call),
 `route.ts` (endpoint and guards), `web/lib/campaign-types.ts` (the event contract), and
 `web/components/Campaign.tsx` (the screen).
