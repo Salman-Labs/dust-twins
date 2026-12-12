@@ -1,7 +1,7 @@
 "use client";
 // First-visit opening: InSight's first and final selfies side by side say why dust matters, then the idea.
 // It sits as one card over the live app, dimmed behind it; clicking outside the card, "Start exploring"
-// or Escape enters the app. "How it works" stays one tap away. Written with SI assistance (Claude).
+// or Escape enters the app. "How it works" stays one tap away. Written with AI assistance (Claude).
 import { useEffect } from "react";
 
 type Props = { onExplore: () => void; onStory: () => void; onGuide: () => void };
@@ -33,7 +33,7 @@ export default function Hook({ onExplore, onStory, onGuide }: Props) {
       <div className="flex min-h-full items-center justify-center p-3 md:p-8">
         <div className="hook-in surface w-full max-w-[940px] rounded-2xl border border-line px-4 py-7 text-center shadow-[0_30px_80px_rgba(0,0,0,.55)] md:px-10 md:py-10"
           onClick={(e) => e.stopPropagation()} style={{ animationDelay: "0.05s" }}>
-          <p className="num hook-in text-[11px] uppercase tracking-[0.12em] text-dust" style={{ animationDelay: "0.1s" }}>NASA Space Apps 2026 · Earth analogs for Mars</p>
+          <p className="num hook-in text-[11px] uppercase tracking-[0.12em] text-dust" style={{ animationDelay: "0.1s" }}>BuilderSpace Challenge 2026 · Earth analogs for Mars</p>
           <h2 className="hook-in mt-3 text-[28px] font-semibold leading-[1.08] tracking-[-0.02em] md:text-[42px]" style={{ animationDelay: "0.2s" }}>Dust ended two NASA Mars missions.</h2>
           <div className="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:gap-6">
             <Shot src="/tex/insight_first_selfie.jpg" alt="InSight's first selfie, December 2018: clean solar panels" when="Dec 2018" delay="0.35s">

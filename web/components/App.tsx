@@ -1,5 +1,5 @@
 "use client";
-// Dust Twins main screen. Written with SI assistance (Claude).
+// Dust Twins main screen. Written with AI assistance (Claude).
 // Layout: two fixed sidebars (Mars left, Earth right) around the scene. The chrome stays quiet;
 // the globes and the Dust Ring carry the colour.
 import dynamic from "next/dynamic";
@@ -240,14 +240,14 @@ function Check({ ok, level, title, children }: { ok?: boolean; level?: Level; ti
 
 const andList = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
-/** Where the challenge's famous analog sites land under this method (pipeline/famous_check.py). */
+/** Where the original NASA challenge's famous analog sites land under this method (pipeline/famous_check.py). */
 function FamousCheck({ sites, site, N }: { sites: FamousSite[]; site: Site; N: (p: { children: React.ReactNode }) => React.ReactElement }) {
   const hit = sites.filter((f) => f.above_baseline[site.id] > 0);
   const below = sites.filter((f) => f.scored > 0 && !(f.above_baseline[site.id] > 0));
   const unscored = sites.filter((f) => f.scored === 0);
   return (
     <Check ok={hit.length === 0} title="Famous analog sites">
-      The challenge asks teams to look beyond {andList(sites.map((f) => f.name))}. <N>{hit.length} of {sites.length}</N> keep {site.place}&apos;s dust year here.
+      The original NASA Space Apps challenge asked teams to look beyond {andList(sites.map((f) => f.name))}. <N>{hit.length} of {sites.length}</N> keep {site.place}&apos;s dust year here.
       {below.map((f) => <span key={f.name}> {f.name}&apos;s <N>{f.scored}</N> scored cells all fall below the scrambled-seasons line.</span>)}
       {unscored.length > 0 && <> {andList(unscored.map((f) => f.name))} have too little dust in the air, or are mostly ocean or ice at this grid size, to be scored at all.</>}
       {hit.length > 0 && <> {andList(hit.map((f) => f.name))} {hit.length === 1 ? "clears" : "clear"} the line.</>}
@@ -475,7 +475,7 @@ export default function App() {
         )}
         <div className="absolute inset-x-0 bottom-0 p-6 max-md:hidden">
           {story == null && <div className="mx-auto max-w-[560px]"><YearBar month={month} setMonth={setMonth} playing={playing} setPlaying={setPlaying} site={site} twin={twin} /></div>}
-          <p className="mx-auto mt-3 max-w-[640px] text-center text-[11px] leading-4 text-mute">Mars dust: Montabone et al. (CC BY-SA 3.0). Earth dust: NASA MERRA-2. Imagery: NASA, Solar System Scope (CC BY 4.0). The haze animation illustrates the dust record; it is not a soiling or power prediction. Story narration is SI-generated speech (ElevenLabs)</p>
+          <p className="mx-auto mt-3 max-w-[640px] text-center text-[11px] leading-4 text-mute">Mars dust: Montabone et al. (CC BY-SA 3.0). Earth dust: NASA MERRA-2. Imagery: NASA, Solar System Scope (CC BY 4.0). The haze animation illustrates the dust record; it is not a soiling or power prediction. Story narration is AI-generated speech (ElevenLabs)</p>
         </div>
       </div>
 
@@ -493,7 +493,7 @@ export default function App() {
             </button>
           )}
         </div>
-        <Section title="Ask a planning question" aside={<span className="text-[11px] text-mute">SI · Gemini</span>}>
+        <Section title="Ask a planning question" aside={<span className="text-[11px] text-mute">AI · Gemini</span>}>
           <Ask showing={twin && site ? `${twin.near}, ${twin.country} for ${site.name} · ${monthRange(twin.test_months)}` : null} onAction={(a) => {
             const rank = Math.max(0, (a.rank ?? 1) - 1);
             if (a.month && a.month >= 1 && a.month <= 12) setMonth(a.month - 1);
@@ -561,7 +561,7 @@ export default function App() {
             </Section>
           </>
         )}
-        <p className="border-t border-line px-5 py-5 text-[11px] leading-4 text-mute md:hidden">Mars dust: Montabone et al. (CC BY-SA 3.0). Earth dust: NASA MERRA-2. Imagery: NASA, Solar System Scope (CC BY 4.0). Story narration is SI-generated speech (ElevenLabs)</p>
+        <p className="border-t border-line px-5 py-5 text-[11px] leading-4 text-mute md:hidden">Mars dust: Montabone et al. (CC BY-SA 3.0). Earth dust: NASA MERRA-2. Imagery: NASA, Solar System Scope (CC BY 4.0). Story narration is AI-generated speech (ElevenLabs)</p>
         <ScrollHint panel={earthPanel} />
       </aside>
 

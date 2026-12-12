@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// The two SI features: "Challenge this twin" (an adversarial read of one result) and "Ask" (a planning
+// The two AI features: "Challenge this twin" (an adversarial read of one result) and "Ask" (a planning
 // question answered from the app's data). Both call /api/agent, fall back to a saved run when the shared
 // key is unavailable, and let a visitor use their own Gemini key (kept in this browser only).
 import { useEffect, useState } from "react";
@@ -108,7 +108,7 @@ export function Challenge({ site, rank, twinName }: { site: string; rank: number
           {res.reasons.length === 0 && <p className="text-[13px] text-dim">Every reason the model wrote cited a figure we could not trace, so none is shown</p>}
           {res.settle && <p className="mt-4 border-t border-line pt-3 text-[13px] leading-5"><span className="text-dim">To settle it</span><br />{res.settle}</p>}
           <Note>
-            {res.saved ? "Saved run, replayed. " : ""}Written by an SI model (Gemini) from this card&apos;s figures. Every number was checked against the data
+            {res.saved ? "Saved run, replayed. " : ""}Written by an AI model (Gemini) from this card&apos;s figures. Every number was checked against the data
             {res.removed > 0 ? `; ${res.removed} of ${res.written ?? res.removed + res.reasons.length} reasons were dropped for citing a figure that is not in it` : ""}
           </Note>
           {!res.saved && <button onClick={run} disabled={busy} className="mt-2 text-[12px] text-dim underline decoration-line underline-offset-4 hover:text-ink">{busy ? "Reading…" : "Ask again"}</button>}
@@ -263,7 +263,7 @@ export function Ask({ onAction, showing }: { onAction: (a: NonNullable<AskResult
                 </li>} />
             </div>
           </details>
-          <Note>{res.saved ? "Saved run, replayed. " : ""}Written by an SI model (Gemini) from this app&apos;s data</Note>
+          <Note>{res.saved ? "Saved run, replayed. " : ""}Written by an AI model (Gemini) from this app&apos;s data</Note>
           <button onClick={again} className="row mt-3 h-9 rounded-lg bg-white/[0.07] px-3.5 text-[13px] font-medium hover:bg-white/[0.12]">Ask another</button>
         </div>
       )}

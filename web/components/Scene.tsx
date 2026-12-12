@@ -1,6 +1,6 @@
 "use client";
 // 3D scene: Mars and Earth side by side, score overlay, haze frames, site/twin markers and the thread.
-// Written with SI assistance (Claude).
+// Written with AI assistance (Claude).
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { PresentationControls, QuadraticBezierLine, Stars } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";

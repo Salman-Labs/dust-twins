@@ -2,13 +2,18 @@
 
 **Project links**
 
-- **Live app:** [dust-twins-wyrd.vercel.app](https://dust-twins-wyrd.vercel.app)
-- **Story mode (guided 30-second walkthrough):** [dust-twins-wyrd.vercel.app/?story=1](https://dust-twins-wyrd.vercel.app/?story=1)
+- **Live app (Google Cloud Run):** [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app)
+- **Story mode (guided 30-second walkthrough):** [open](https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1)
+- **Original Space Apps deployment:** [dust-twins-wyrd.vercel.app](https://dust-twins-wyrd.vercel.app)
 - **Demo video (52 s):** [watch](https://dust-twins-wyrd.vercel.app/media/dust-twins-local-60s.mp4)
 - **30-second video:** [watch](https://dust-twins-wyrd.vercel.app/media/dust-twins-demo-30s.mp4)
 - **Slides (7):** [view in browser](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdust-twins-wyrd.vercel.app%2Fmedia%2Fdust-twins-deck.pptx) · [download .pptx](https://dust-twins-wyrd.vercel.app/media/dust-twins-deck.pptx)
 
-NASA Space Apps Challenge 2026 · Challenge: *Identify Earth Locations that Analog the Permanent Moon Base Locations and Mars* · Islamabad
+This project began at the NASA Space Apps Challenge 2026 in Islamabad, and this version extends it for the BuilderSpace Challenge 2026.
+
+BuilderSpace Challenge 2026 · Google Developer Groups on Campus, Institute of Space Technology (GDGoC IST) with Google Developer Group Islamabad · Islamabad
+
+The Institute of Space Technology is Pakistan's space university, and the data ranks sites in Pakistan (Khairpur and Diplo in Sindh, Vihari in Punjab) among the top twins, so a student team could field-test Mars dust hardware close to home.
 
 ## Why it matters
 
@@ -24,7 +29,7 @@ All ten top twins beat the shuffled-seasons baseline at every site. Perseverance
 
 **InSight in detail.** Its top twins are Bechar (Algeria), Yendi (Ghana), Dakhla (Western Sahara), Khairpur (Sindh, Pakistan) and Ghat (Libya). Best score 0.89; the best 1% of shuffled-season matches score 0.73.
 
-- None of the ten is one of the famous analog sites the challenge asks teams to look beyond. Those sites do not keep a Mars dust year under this method: Atacama's 3 scored cells fall below the scrambled-seasons line for all five Mars sites, and Iceland, Hawaii and Antarctica have too little dust in the air, or are mostly ocean or ice at this grid size, to be scored at all (`pipeline/famous_check.py`).
+- None of the ten is one of the famous analog sites the original NASA Space Apps challenge asked teams to look beyond. Those sites do not keep a Mars dust year under this method: Atacama's 3 scored cells fall below the scrambled-seasons line for all five Mars sites, and Iceland, Hawaii and Antarctica have too little dust in the air, or are mostly ocean or ice at this grid size, to be scored at all (`pipeline/famous_check.py`).
 - Southern Pakistan is the top twin for Opportunity (Vihari, Punjab) and Spirit (Diplo, Sindh), with candidate test months around March to July. Neither falls in the same dust regime as its Mars site, so treat them as matches on timing more than on character.
 - Spirit (Gusev crater) and Perseverance (Jezero crater) share 7 of their 10 twins. Their dust years look alike in the orbital record, so at this resolution the method does not tell those two sites apart.
 
@@ -74,8 +79,8 @@ Two further analyses run on the same data:
 - **Test Card and Test Calendar.** For each twin: which Earth months line up with which Mars season, how well, what matches, and what can never match.
 - **Dust regimes.** A second map layer: every cell on both planets grouped by the shape of its dust year.
 - **Evidence.** Seven method checks, published whichever way they came out.
-- **Argue against this twin.** An SI model reads one twin's figures and gives the strongest reasons the match could fail.
-- **Ask a planning question.** An SI model looks the answer up in the app's data, points the globes at it and states a caveat.
+- **Argue against this twin.** An AI model reads one twin's figures and gives the strongest reasons the match could fail.
+- **Ask a planning question.** An AI model looks the answer up in the app's data, points the globes at it and states a caveat.
 - **Story mode.** The InSight story in five beats, two of them hands-on. Add `?story=1` to the URL.
 
 
@@ -105,13 +110,13 @@ The top ten scores for a site sit close together (about 0.85 to 0.89). Read the 
 - **MERRA-2 is a reanalysis**, part model and part observation.
 - **Demand is unproven.** The Mars dust hardware tests we found ran in lab chambers. We did not find a field site picked for its dust climate, but we did not survey every field campaign, so treat this as a lead, not a proven gap.
 
-## Use of Super Intelligence (SI)
+## Use of AI
 
-SI tools (Claude) were used for background research, for proposing and writing the pipeline and web code, including the regime clustering, the storm-year detector and the two in-app SI features, and for drafting this README. Files written with SI assistance say so in their header comments. All numbers in the app come from the pipeline run on the data above; none were generated by an SI tool. No SI-generated images are used.
+AI tools (Claude) were used for background research, for proposing and writing the pipeline and web code, including the regime clustering, the storm-year detector and the two in-app AI features, and for drafting this README. Files written with AI assistance say so in their header comments. All numbers in the app come from the pipeline run on the data above; none were generated by an AI tool. No AI-generated images are used.
 
-**In the app.** Two features call an SI model (Google Gemini) at run time: *Argue against this twin* and *Ask a planning question*. The model only receives figures produced by the pipeline. Every number it writes is checked against those figures afterwards: a reason that cites an untraceable number is dropped and the count is shown, and an answer that does is flagged. Both are labelled as SI-written in the interface. When the shared key is unavailable the app replays saved runs, labelled as such, and a visitor can use their own key, which stays in their browser.
+**In the app.** Two features call an AI model (Google Gemini) at run time: *Argue against this twin* and *Ask a planning question*. The model only receives figures produced by the pipeline. Every number it writes is checked against those figures afterwards: a reason that cites an untraceable number is dropped and the count is shown, and an answer that does is flagged. Both are labelled as AI-written in the interface. When the shared key is unavailable the app replays saved runs, labelled as such, and a visitor can use their own key, which stays in their browser.
 
-The story-mode narration (`web/public/audio/story-*.mp3`) is SI-generated speech, made with ElevenLabs text-to-speech from a script in `pipeline/narrate.py`. Each file carries that statement in its metadata.
+The story-mode narration (`web/public/audio/story-*.mp3`) is AI-generated speech, made with ElevenLabs text-to-speech from a script in `pipeline/narrate.py`. Each file carries that statement in its metadata.
 
 ## Run it
 
@@ -128,13 +133,21 @@ pnpm dev                      # open http://localhost:3000
 pnpm build && pnpm start      # production build
 ```
 
-Optional: the two SI features (*Argue against this twin*, *Ask a planning question*) call Google Gemini. Put a key in `web/.env.local`:
+Optional: the two AI features (*Argue against this twin*, *Ask a planning question*) call Google Gemini. Put a key in `web/.env.local`:
 
 ```bash
 GOOGLE_GENERATIVE_AI_API_KEY=your-key
 ```
 
 Without a key, both features show a saved example run, and a visitor can paste their own key in the app.
+
+### Deploy on Google Cloud
+
+The hosted app runs as a container on Cloud Run and calls Gemini on Vertex AI with a service account, so it needs no API key. Terraform in [`infra/`](infra/) creates the service, the image repository and the two service accounts; [`infra/README.md`](infra/README.md) has the commands.
+
+```bash
+./scripts/deploy.sh    # builds the image with Cloud Build, then rolls it out with Terraform
+```
 
 ### Rebuild the data from NASA sources
 

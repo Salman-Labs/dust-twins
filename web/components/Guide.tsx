@@ -1,6 +1,6 @@
 "use client";
 // "How it works": opens on a first visit and from the header. Each step can point at the part of the
-// screen it describes. Written with SI assistance (Claude).
+// screen it describes. Written with AI assistance (Claude).
 import { useEffect } from "react";
 
 const STEPS: [string, string, string][] = [
