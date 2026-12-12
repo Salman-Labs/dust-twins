@@ -19,6 +19,7 @@ import tSpirit from "@/public/data/twins_spirit.json";
 // Low thinking: with the default, reasoning ate the output budget and replies took 20 to 50 seconds.
 const MODEL = "gemini-flash-lite-latest";   // the lite model: several times cheaper and faster, so a public demo can take many visitors
 const API = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const VERTEX_MODEL = process.env.VERTEX_MODEL || MODEL;
 const SITES: any[] = (sitesFile as any).sites;
 const EV: any = evidenceFile;
 const TWINS: Record<string, any[]> = {
@@ -117,13 +118,34 @@ function limited(ip: string, max = 8, windowMs = 5 * 60_000) {
   return false;
 }
 
+const modelUsed = (key: string) => (useVertex(key) ? VERTEX_MODEL : MODEL);
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
+// Shared path on Cloud Run: no key from the visitor or the env, but a project, so call Vertex AI with the service account's token.
+const useVertex = (key: string) => !key && !!process.env.GOOGLE_CLOUD_PROJECT;
+let vtoken: { value: string; exp: number } | null = null;
+async function vertexToken() {
+  if (vtoken && Date.now() < vtoken.exp) return vtoken.value;
+  const r = await fetch("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token", { headers: { "Metadata-Flavor": "Google" }, signal: AbortSignal.timeout(5_000) });
+  if (!r.ok) throw new Error("upstream");
+  const j = await r.json();
+  vtoken = { value: j.access_token, exp: Date.now() + Math.max(0, j.expires_in - 60) * 1000 };
+  return vtoken.value;
+}
+function vertexUrl() {
+  const project = process.env.GOOGLE_CLOUD_PROJECT, loc = process.env.VERTEX_LOCATION || "global";
+  const host = loc === "global" ? "aiplatform.googleapis.com" : `${loc}-aiplatform.googleapis.com`;
+  return `https://${host}/v1/projects/${project}/locations/${loc}/publishers/google/models/${VERTEX_MODEL}:generateContent`;
+}
+
 async function gemini(key: string, body: unknown) {
-  const r = await fetch(API, { method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(45_000) });
+  const vertex = useVertex(key);
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (vertex) headers.Authorization = `Bearer ${await vertexToken()}`; else headers["x-goog-api-key"] = key;
+  const r = await fetch(vertex ? vertexUrl() : API, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(45_000) });
   if (r.status === 429) throw new Error("quota");
-  if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("badkey");
-  if (!r.ok) { console.error("gemini", r.status, (await r.text()).slice(0, 300)); throw new Error("upstream"); }
+  if (!vertex && (r.status === 400 || r.status === 401 || r.status === 403)) throw new Error("badkey");
+  if (!r.ok) { console.error(vertex ? "vertex" : "gemini", r.status, (await r.text()).slice(0, 300)); throw new Error("upstream"); }
   return r.json();
 }
 
@@ -172,7 +194,7 @@ async function challenge(key: string, siteId: string, rank: number) {
   const reasons = all.filter((r) => untraceable(`${r.title} ${r.detail} ${(r.figures ?? []).join(" ")}`, ok).length === 0).slice(0, 3);
   const settle = untraceable(parsed.settle ?? "", ok).length ? "" : parsed.settle ?? "";
   const kept = all.filter((r) => untraceable(`${r.title} ${r.detail} ${(r.figures ?? []).join(" ")}`, ok).length === 0).length;
-  return Response.json({ mode: "challenge", site: siteId, rank, reasons, settle, written: all.length, removed: all.length - kept, model: MODEL });
+  return Response.json({ mode: "challenge", site: siteId, rank, reasons, settle, written: all.length, removed: all.length - kept, model: modelUsed(key) });
 }
 
 // ---------- mode: ask (tool loop) ----------
@@ -236,7 +258,7 @@ function ask(key: string, question: string, history: { role: string; text: strin
             const text = content.parts.map((p: any) => p.text ?? "").join("").trim();
             const ok = allowedNumbers(seen), cited = text.match(/\d+(?:\.\d+)?/g) ?? [];
             send({ type: "checking", text: `Checking ${cited.length} figures against the data` });
-            send({ type: "final", mode: "ask", text, steps, action, checked: cited.length, unverified: [...new Set(untraceable(text, ok))], model: MODEL });
+            send({ type: "final", mode: "ask", text, steps, action, checked: cited.length, unverified: [...new Set(untraceable(text, ok))], model: modelUsed(key) });
             return ctrl.close();
           }
           contents.push(content);   // keep the model's turn verbatim so thought signatures survive
@@ -268,8 +290,8 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return fail("bad_request", 400); }
   const own = req.headers.get("x-user-key")?.trim();
   if (own && !/^[\w-]{20,100}$/.test(own)) return fail("badkey", 400);
-  const key = own || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-  if (!key) return fail("nokey", 503);
+  const key = own || process.env.GOOGLE_GENERATIVE_AI_API_KEY || "";
+  if (!key && !process.env.GOOGLE_CLOUD_PROJECT) return fail("nokey", 503);
   if (!own && limited(req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local")) return fail("rate", 429);
   try {
     if (body?.mode === "challenge") return await challenge(key, String(body.site), Number(body.rank) | 0);

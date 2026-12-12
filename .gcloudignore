@@ -1,0 +1,15 @@
+.git
+.gitignore
+.claude
+.venv
+**/node_modules
+**/.next
+**/.env*
+**/.vercel
+**/.DS_Store
+media
+video
+deck
+docs
+pipeline
+infra

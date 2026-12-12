@@ -1,0 +1,10 @@
+substitutions:
+  _TAG: latest
+steps:
+  - name: gcr.io/cloud-builders/docker
+    dir: web
+    args: ["build", "-t", "asia-south1-docker.pkg.dev/$PROJECT_ID/dust-twins/web:$_TAG", "."]
+images:
+  - asia-south1-docker.pkg.dev/$PROJECT_ID/dust-twins/web:$_TAG
+options:
+  logging: CLOUD_LOGGING_ONLY

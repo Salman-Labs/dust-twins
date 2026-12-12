@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*
+.vercel
+.git
+.DS_Store
+npm-debug.log*
+Dockerfile
+.dockerignore
