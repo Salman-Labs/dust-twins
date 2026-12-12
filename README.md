@@ -6,7 +6,7 @@ Everything the BuilderSpace Challenge 2026 checklist asks for, in the checklist'
 
 | # | Required item | Where |
 | --- | --- | --- |
-| 1 | **Live deployment** | [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app) on Google Cloud Run. The AI agent is *Plan a field-test campaign*, at the top of the right-hand panel |
+| 1 | **Live deployment** | **App:** [dust-twins-mesh7rpqeq-el.a.run.app](https://dust-twins-mesh7rpqeq-el.a.run.app) · **Website:** [dust-twins-site-mesh7rpqeq-el.a.run.app](https://dust-twins-site-mesh7rpqeq-el.a.run.app). Both run on Google Cloud Run. In the app, the AI agent is *Plan a field-test campaign*, at the top of the right-hand panel |
 | 2 | **GitHub repository** | [github.com/Salman-Labs/dust-twins](https://github.com/Salman-Labs/dust-twins) · [commit history](https://github.com/Salman-Labs/dust-twins/commits/main) · this README |
 | 3 | **Architecture diagram** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the app and stack end to end, on one page |
 | 4 | **Technical and product documentation** | [docs/TECHNICAL.md](docs/TECHNICAL.md): problem, solution, stack, Google tools used, setup guide |
@@ -18,7 +18,6 @@ Everything the BuilderSpace Challenge 2026 checklist asks for, in the checklist'
 
 **More to look at**
 
-- **Website (landing page):** [dust-twins-site-mesh7rpqeq-el.a.run.app](https://dust-twins-site-mesh7rpqeq-el.a.run.app)
 - **Story mode (guided 30-second walkthrough):** [open](https://dust-twins-mesh7rpqeq-el.a.run.app/?story=1)
 - **Slides (7):** [view in browser](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdust-twins-mesh7rpqeq-el.a.run.app%2Fmedia%2Fdust-twins-deck.pptx) · [download .pptx](https://dust-twins-mesh7rpqeq-el.a.run.app/media/dust-twins-deck.pptx)
 - **How the agent works:** [The campaign agent](#the-campaign-agent)
