@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/readme/banner.png" alt="Dust Twins, BuilderSpace Challenge 2026, GDGoC IST, Islamabad: where on Earth does dust behave the way it does at a Mars landing site, and in which months? An AI agent plans the field test, on Gemini on Vertex AI and Google Cloud Run. Beside the title, InSight's final selfie with its solar panels covered in dust." width="100%"></p>
+<p align="center"><img src="docs/readme/banner.webp" alt="Dust Twins, BuilderSpace Challenge 2026, GDGoC IST, Islamabad: where on Earth does dust behave the way it does at a Mars landing site, and in which months? An AI agent plans the field test, on Gemini on Vertex AI and Google Cloud Run. Beside the title, InSight's final selfie with its solar panels covered in dust." width="100%"></p>
 
 ## Submission links
 
@@ -52,9 +52,11 @@ Dust Twins is our entry for the BuilderSpace Challenge 2026. These are its parts
 
 It is an agent, not a single model call. Each step is shown on screen as it happens.
 
-<p align="center"><img src="docs/readme/agent.png" alt="Inside the agent, six steps. 1, Gemini makes a plan: reads the goal and writes its own steps. 2, Gemini looks things up: five tools, one of them live. 3, Gemini drafts a pick: site, months and a backup. 4, Gemini argues against itself: a second role with a fresh context. 5, Gemini keeps or changes its pick, and may look up more first. 6, code checks every number and sends the plan back, up to 2 rewrites. Tools it can call: Mars sites, Earth twins, one twin in full, method checks, live 7-day forecast." width="100%"></p>
+<p align="center"><img src="docs/readme/agent.webp" alt="Inside the agent, six steps. 1, Gemini makes a plan: reads the goal and writes its own steps. 2, Gemini looks things up: five tools, one of them live. 3, Gemini drafts a pick: site, months and a backup. 4, Gemini argues against itself: a second role with a fresh context. 5, Gemini keeps or changes its pick, and may look up more first. 6, code checks every number and sends the plan back, up to 2 rewrites. Tools it can call: Mars sites, Earth twins, one twin in full, method checks, live 7-day forecast." width="100%"></p>
 
-<details open>
+<p align="center"><img src="docs/readme/agent-flow.webp" alt="The agent as a flow. Team's goal, then: makes a plan, looks things up, drafts a pick, argues against itself, decides whether to change, checks every number. If a check fails the plan is rewritten, at most twice. If it passes, the field-test plan is returned. Looking things up and deciding whether to change both use tools on the app data and the live forecast." width="100%"></p>
+
+<details>
 <summary>The same diagram as text</summary>
 
 ```mermaid
@@ -108,7 +110,7 @@ The live forecast comes from [Open-Meteo](https://open-meteo.com) (weather forec
 
 ## The app
 
-<p align="center"><img src="docs/readme/app.png" alt="The Dust Twins app in a browser: landing sites on the left, the Mars and Earth globes joined by a dashed arc in the middle, a month bar below, and on the right the story button, the campaign planner (an AI agent on Gemini) with three example goals, and a planning question box." width="100%"></p>
+<p align="center"><img src="docs/readme/app.webp" alt="The Dust Twins app in a browser: landing sites on the left, the Mars and Earth globes joined by a dashed arc in the middle, a month bar below, and on the right the story button, the campaign planner (an AI agent on Gemini) with three example goals, and a planning question box." width="100%"></p>
 
 - **Pick a Mars site** (InSight, Opportunity, Spirit, Perseverance, Curiosity). Earth lights up with its twin map and ten best regions.
 - **Dust Ring.** One year of dust drawn as a ring. Two rings overlaid show a match; turning the Earth ring shows the season shift.
@@ -122,12 +124,17 @@ The live forecast comes from [Open-Meteo](https://open-meteo.com) (weather forec
 
 ## Architecture and technology
 
-<p align="center"><img src="docs/readme/cloud.png" alt="On Google Cloud. The browser calls Cloud Run, one container that scales from 0 to 3 instances in asia-south1. Inside Cloud Run are two parts: the web app (Next.js, two globes, the twin data) and, highlighted, the AI agent, a campaign planner that plans, looks facts up, argues against itself and checks every number. The agent calls Vertex AI (Gemini, gemini-3.5-flash-lite, the agent's model, with function calling) and, outside Google Cloud, the Open-Meteo live forecast, the agent's live tool for wind, rain and CAMS dust, sending coordinates only. Build, release and security: Cloud Build builds the container, Artifact Registry stores each release, Cloud Storage holds the Terraform state, and service accounts mean no API key is stored. Terraform: the whole setup is code, and one command rebuilds it." width="100%"></p>
+<p align="center"><img src="docs/readme/cloud.webp" alt="On Google Cloud. The browser calls Cloud Run, one container that scales from 0 to 3 instances in asia-south1. Inside Cloud Run are two parts: the web app (Next.js, two globes, the twin data) and, highlighted, the AI agent, a campaign planner that plans, looks facts up, argues against itself and checks every number. The agent calls Vertex AI (Gemini, gemini-3.5-flash-lite, the agent's model, with function calling) and, outside Google Cloud, the Open-Meteo live forecast, the agent's live tool for wind, rain and CAMS dust, sending coordinates only. Build, release and security: Cloud Build builds the container, Artifact Registry stores each release, Cloud Storage holds the Terraform state, and service accounts mean no API key is stored. Terraform: the whole setup is code, and one command rebuilds it." width="100%"></p>
 
 <details open>
 <summary>Architecture diagrams: the AI workflow and the cloud setup</summary>
 
 **The AI agent: workflow and function calls.** The left column is the agent's six steps. Every step calls Gemini. Two of them, Research and Revise, let Gemini ask for function calls, which the server runs against the app's own data and a live forecast. The last check is plain code, not a model.
+
+<p align="center"><img src="docs/readme/arch-agent-workflow.webp" alt="The AI agent workflow. A team goal enters six steps on Cloud Run: Plan, Research (up to 8 rounds), Draft, Sceptic (a separate reviewer with fresh context), Revise, and Write. A code check with no model traces every figure and the travel limit; if it fails the plan is rewritten, at most twice; if it passes the field-test plan is returned. Every step calls Gemini on Vertex AI. Research and Revise make function calls: get_checks, get_twin_detail, get_twins and list_sites read the pipeline output shipped with the app, and get_live_conditions sends only coordinates to the Open-Meteo forecast." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
 
 ```mermaid
 flowchart TB
@@ -168,7 +175,14 @@ flowchart TB
   F5 -->|"coordinates only"| OM
 ```
 
+</details>
+
 **On Google Cloud.** Cloud Run runs one container with two parts: the web app and the AI agent, highlighted. The browser sends the goal to the agent and gets its steps and plan streamed back. The agent makes model calls to Gemini on Vertex AI, and function calls to the twin data and the Open-Meteo forecast.
+
+<p align="center"><img src="docs/readme/arch-google-cloud.webp" alt="Google Cloud, with the AI agent as its own highlighted box. Inside Cloud Run, one container that scales 0 to 3, are the web app (Next.js server: pages and data files), the AI agent (campaign planner: plan, research, draft, critique, revise, verify) and the twin data shipped with the app. The browser loads pages from the web app and posts a goal to the agent at /api/agent; the agent streams its steps and plan back. The agent makes model calls to Gemini on Vertex AI with a service account and no API key, function calls to the twin data, and a function call with coordinates only to the Open-Meteo weather and dust forecast. Cloud Build builds and pushes the image to Artifact Registry, which supplies Cloud Run. Terraform creates Cloud Run and Artifact Registry. A Python pipeline over NASA and LMD data, run offline, produces the twin data." width="100%"></p>
+
+<details>
+<summary>The same diagram as text</summary>
 
 ```mermaid
 flowchart TB
@@ -197,6 +211,8 @@ flowchart TB
 
 </details>
 
+</details>
+
 | Layer | Technology |
 | --- | --- |
 | Web app | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
@@ -212,7 +228,7 @@ How it would grow: Cloud Run adds instances on demand and the app holds no sessi
 
 ## How it works
 
-<p align="center"><img src="docs/readme/how.png" alt="Three steps in the app's style. 1, fingerprint every place: InSight's dust year drawn as a ring. 2, turn Earth's year to fit: Bechar's ring turned 2 months onto InSight's. 3, read off the test window: the month bar, with May to August lit." width="100%"></p>
+<p align="center"><img src="docs/readme/how.webp" alt="Three steps in the app's style. 1, fingerprint every place: InSight's dust year drawn as a ring. 2, turn Earth's year to fit: Bechar's ring turned 2 months onto InSight's. 3, read off the test window: the month bar, with May to August lit." width="100%"></p>
 
 Every cell on both planets gets the same four-number fingerprint, on 12 bins per year (Earth calendar months; Mars 30° bins of solar longitude):
 
@@ -232,7 +248,7 @@ Two further analyses run on the same data:
 
 ## Built on NASA data
 
-<p align="center"><img src="docs/readme/data.png" alt="Built on NASA open data. The app's two globes: InSight's site on Mars joined by a dashed arc to its Earth twin in Algeria. Mars: 13 Mars years of dust maps from NASA orbiters (TES, THEMIS, MCS), 7,200 cells. Earth: 24 years of NASA MERRA-2 dust, 2,230 dusty land cells, plus surface wind and land fraction. Ground truth: InSight r 0.94, Opportunity r 0.79, Spirit r 0.97." width="100%"></p>
+<p align="center"><img src="docs/readme/data.webp" alt="Built on NASA open data. The app's two globes: InSight's site on Mars joined by a dashed arc to its Earth twin in Algeria. Mars: 13 Mars years of dust maps from NASA orbiters (TES, THEMIS, MCS), 7,200 cells. Earth: 24 years of NASA MERRA-2 dust, 2,230 dusty land cells, plus surface wind and land fraction. Ground truth: InSight r 0.94, Opportunity r 0.79, Spirit r 0.97." width="100%"></p>
 
 | Data | Source | Use |
 | --- | --- | --- |
@@ -247,7 +263,7 @@ Cite: Montabone et al. (2015), *Icarus* 251, 65-95; Montabone et al. (2020), *JG
 
 ## What we found
 
-<p align="center"><img src="docs/readme/found.png" alt="Left: the app's list of InSight's Earth twins (Bechar, Algeria 0.89, May to Aug; Yendi, Ghana 0.89; Dakhla, Western Sahara 0.88; Khairpur, Pakistan 0.88; Ghat, Libya 0.87). Right: the closest Earth twin for each landing site: InSight to Bechar 0.89, Opportunity to Vihari 0.88, Spirit to Diplo 0.88, Perseverance to Ndele 0.91, Curiosity to Jambusar 0.89." width="100%"></p>
+<p align="center"><img src="docs/readme/found.webp" alt="Left: the app's list of InSight's Earth twins (Bechar, Algeria 0.89, May to Aug; Yendi, Ghana 0.89; Dakhla, Western Sahara 0.88; Khairpur, Pakistan 0.88; Ghat, Libya 0.87). Right: the closest Earth twin for each landing site: InSight to Bechar 0.89, Opportunity to Vihari 0.88, Spirit to Diplo 0.88, Perseverance to Ndele 0.91, Curiosity to Jambusar 0.89." width="100%"></p>
 
 All ten top twins beat the shuffled-seasons baseline at every site. Perseverance and Curiosity are nuclear powered and are included for comparison.
 
