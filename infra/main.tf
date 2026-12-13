@@ -90,6 +90,9 @@ resource "google_cloud_run_v2_service" "web" {
           cpu    = "1"
           memory = "1Gi"
         }
+        # Pay only while a request is being handled (request-based billing). Without this line the
+        # default is CPU always allocated, which bills for every second a copy is awake.
+        cpu_idle = true
       }
 
       env {
